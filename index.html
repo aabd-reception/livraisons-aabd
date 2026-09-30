@@ -1,0 +1,1803 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F07300">
+<meta name="color-scheme" content="light">
+<title>Livraisons AABD</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#FAF7F2; --card:#FFFFFF; --ink:#1F1B16; --muted:#6B6258; --line:#E3DACD;
+  --accent:#F07300; --accent-soft:#FDEBD9; --accent-ink:#8A4200;
+  --ok:#1E7B34; --ok-soft:#E3F2E6; --bad:#B42318; --bad-soft:#FBE7E5;
+  --ret:#4B5A8C; --ret-soft:#E7EAF4; --arch:#6B6258; --arch-soft:#EEEAE4;
+  --radius:14px; --tap:56px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:3px solid var(--accent);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand b{font-size:19px}.brand small{display:block;color:var(--muted);font-size:12px}
+.net{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--bad-soft);color:var(--bad);font-weight:600}
+main{max-width:720px;margin:0 auto;padding:16px}
+h2{font-size:22px;margin:4px 0 6px}
+h3{font-size:18px;margin:0 0 10px}
+.hint{color:var(--muted);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.banner{border-radius:var(--radius);padding:12px 14px;margin-bottom:14px;font-size:15px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.banner.warn{background:var(--accent-soft);color:var(--accent-ink);border:1px solid #F5C99B}
+.banner.bad{background:var(--bad-soft);color:var(--bad);border:1px solid #F1B8B2}
+.banner.info{background:var(--ret-soft);color:var(--ret);border:1px solid #C9D0E6}
+.counters{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 18px}
+.counter{display:block;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 14px;text-align:center}
+.counter .n{font-size:52px;font-weight:800;line-height:1}
+.counter .l{color:var(--muted);font-weight:600;margin-top:6px}
+.counter.pb .n{color:var(--bad)}
+.counter.wait .n{color:var(--accent)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--tap);padding:10px 18px;border-radius:12px;border:2px solid var(--ink);background:var(--card);font-weight:700;cursor:pointer;text-decoration:none;text-align:center}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.danger{border-color:var(--bad);color:var(--bad)}
+.btn.ghost{border-color:var(--line)}
+.btn.small{min-height:48px;padding:6px 14px;font-size:15px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.btn.block{display:flex;width:100%}
+.hero{display:flex;width:100%;min-height:120px;font-size:24px;border-radius:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>.btn{flex:1 1 140px}
+.steps{display:flex;gap:6px;margin-bottom:14px}
+.steps span{flex:1;height:8px;border-radius:99px;background:var(--line)}
+.steps span.on{background:var(--accent)}
+.shots{display:grid;gap:10px}
+.shots .btn{min-height:76px;font-size:19px;justify-content:flex-start;padding-left:18px}
+.shots .btn.done{border-color:var(--ok);color:var(--ok)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:10px;margin-top:14px}
+.thumb{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#eee;aspect-ratio:1}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .lab{position:absolute;left:0;right:0;bottom:0;background:rgba(31,27,22,.72);color:#fff;font-size:12px;padding:3px 6px}
+.thumb .x{position:absolute;top:4px;right:4px;width:40px;height:40px;border-radius:99px;border:0;background:rgba(255,255,255,.92);font-size:22px;font-weight:700;cursor:pointer}
+label.f{display:block;font-weight:700;margin:14px 0 6px}
+label.f .opt{font-weight:400;color:var(--muted)}
+.inp{width:100%;min-height:var(--tap);padding:10px 14px;border:2px solid var(--line);border-radius:12px;background:#fff}
+.inp:focus{outline:none;border-color:var(--accent)}
+textarea.inp{min-height:96px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:52px;padding:8px 16px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:600;cursor:pointer}
+.chip.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{width:64px;height:64px;border-radius:12px;border:2px solid var(--ink);background:#fff;font-size:30px;font-weight:700;cursor:pointer}
+.stepper output{min-width:70px;text-align:center;font-size:32px;font-weight:800}
+.states{display:grid;gap:10px}
+.state{min-height:72px;border-radius:14px;border:3px solid var(--line);background:#fff;font-size:22px;font-weight:800;cursor:pointer}
+.state.s-Conforme.on{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.state.s-Manquant.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.state.s-Abîmé.on{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.sigwrap{border:2px dashed var(--muted);border-radius:12px;background:#fff;position:relative}
+.sigwrap canvas{display:block;width:100%;height:210px;touch-action:none;border-radius:12px}
+.sigwrap .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#B8AFA3;pointer-events:none;font-size:18px}
+.sigbar{display:flex;justify-content:space-between;align-items:center;margin-top:6px;color:var(--muted);font-size:14px}
+.recap{background:var(--accent-soft);color:var(--accent-ink);border-radius:12px;padding:10px 12px;font-weight:600;margin-bottom:8px}
+.clock{font-size:15px;color:var(--muted);margin-top:12px}
+.nav-btns{display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:22px}
+.warnbox{background:var(--accent-soft);border:1px solid #F5C99B;color:var(--accent-ink);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px}
+.badge{display:inline-block;padding:4px 10px;border-radius:99px;font-size:13px;font-weight:700;white-space:nowrap}
+.st-attente{background:var(--accent-soft);color:var(--accent-ink)}
+.st-remis{background:var(--ok-soft);color:var(--ok)}
+.st-probleme{background:var(--bad-soft);color:var(--bad)}
+.st-retourne{background:var(--ret-soft);color:var(--ret)}
+.st-archive{background:var(--arch-soft);color:var(--arch)}
+.demo{background:#EFE7FB;color:#5B3B8C}
+.search{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px}
+.items{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:1fr auto;gap:4px 10px;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:64px}
+.item .t{font-weight:700}
+.item .s{color:var(--muted);font-size:14px}
+.proof-ok{color:var(--ok);font-weight:700}
+.proof-wait{color:var(--accent-ink);font-weight:700}
+.empty{color:var(--muted);text-align:center;padding:30px 10px}
+.fhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:6px}
+.fhead .id{font-size:24px;font-weight:800}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.gallery button{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#eee;aspect-ratio:1;cursor:pointer;position:relative}
+.gallery img{width:100%;height:100%;object-fit:cover;display:block}
+dl.kv{display:grid;grid-template-columns:minmax(120px,40%) 1fr;gap:8px 12px;margin:0}
+dl.kv dt{color:var(--muted)}
+dl.kv dd{margin:0;font-weight:600;word-break:break-word}
+.sigimg{max-width:260px;width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;margin-top:6px}
+.hist{list-style:none;margin:0;padding:0}
+.hist li{border-left:3px solid var(--line);padding:4px 0 10px 12px;margin-left:4px}
+.hist .when{font-size:14px;color:var(--muted)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.tabs a{min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;font-weight:700;font-size:14px;color:var(--muted)}
+.tabs a .ic{font-size:22px;line-height:1}
+.tabs a.on{color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+.sheet-bg{position:fixed;inset:0;background:rgba(31,27,22,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.viewer{position:fixed;inset:0;background:#000;z-index:30;display:flex;align-items:center;justify-content:center}
+.viewer img{max-width:100%;max-height:100%}
+.viewer button{position:absolute;top:12px;right:12px}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:40;background:var(--ink);color:#fff;border-radius:12px;padding:14px 16px;font-weight:600;text-align:center;opacity:0;transform:translateY(10px);transition:.2s;pointer-events:none;max-width:680px;margin:0 auto}
+.toast.show{opacity:1;transform:none}
+.toast.err{background:var(--bad)}
+.bl-line{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.bl-line.miss{background:var(--bad-soft);border-color:#F1B8B2}
+.bl-line.extra{background:var(--accent-soft);border-color:#F5C99B}
+.qty{display:flex;align-items:center;gap:4px}
+.qty button{width:48px;height:48px;border-radius:10px;border:2px solid var(--line);background:#fff;font-size:24px;font-weight:700;cursor:pointer}
+.qty output{min-width:52px;text-align:center;font-size:20px;font-weight:800}
+.tin{display:flex;align-items:center;gap:8px}
+.tin .sign{width:56px;min-width:56px;height:56px;border-radius:12px;border:2px solid var(--ink);background:#fff;font-size:24px;font-weight:800;cursor:pointer}
+.tin .inp{font-size:24px;font-weight:700;max-width:180px}
+.tin span{font-weight:700;color:var(--muted)}
+.verdict{display:inline-block;margin-top:8px;padding:8px 12px;border-radius:10px;font-weight:800;border:2px solid}
+.v-ok{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.v-tol{background:var(--accent-soft);color:var(--accent-ink);border-color:var(--accent)}
+.v-bad{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.pt{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;width:100%;min-height:52px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin:4px 0;cursor:pointer;font-size:15px}
+.pt.ok .pt-s{color:var(--ok)}
+.pt.nok{background:var(--bad-soft);border-color:var(--bad)}
+.pt.nok .pt-s{color:var(--bad)}
+.pt-n{font-weight:800;color:var(--muted)}
+.pt-s{font-weight:800;white-space:nowrap}
+.pt-sec{font-weight:800;margin:12px 0 2px}
+.rule{background:var(--accent-soft);border-radius:10px;padding:8px 10px;margin:6px 0 10px}
+.rule .chips{margin:6px 0}
+.lines-t{width:100%;border-collapse:collapse;font-size:15px}
+.lines-t th{text-align:left;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);padding:4px}
+.lines-t td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top}
+.lines-t .verdict{margin-top:0;padding:3px 8px;font-size:14px}
+.rfr{background:#fff;border:1px solid var(--line);padding:12px;overflow-x:auto}
+.rfr-head{display:flex;justify-content:space-between;gap:12px;border:1px solid #999;padding:8px 10px;margin-bottom:8px;font-size:13px}
+.rfr-t{width:100%;border-collapse:collapse;font-size:12px;min-width:720px}
+.rfr-t th,.rfr-t td{border:1px solid #999;padding:4px 5px;vertical-align:top;text-align:left}
+.rfr-t th{background:#E8E8E8}
+.rfr-t .demo-row td{color:#5B3B8C}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{background:#fff;padding:0}
+  .top,.tabs,.noprint,#toast{display:none!important}
+  main{max-width:none;padding:0}
+  .rfr{border:0;padding:0;overflow:visible}
+  .rfr-t{min-width:0}
+}
+.list-edit{display:grid;gap:6px;margin-bottom:10px}
+.list-edit div{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--line);border-radius:10px;padding:4px 4px 4px 12px}
+.list-edit button{min-width:48px;min-height:48px;border:0;background:none;font-size:22px;color:var(--bad);cursor:pointer}
+.addrow{display:grid;grid-template-columns:1fr auto;gap:8px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+code{background:#F1ECE4;padding:1px 5px;border-radius:5px;font-size:14px;word-break:break-all}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>Livraisons</b><small>Adagio Access Brussels Delta</small></div>
+  <span id="net" class="net" hidden>Hors ligne</span>
+</header>
+<main id="view"></main>
+<nav class="tabs">
+  <a href="#/home" data-tab="home"><span class="ic">⌂</span>Accueil</a>
+  <a href="#/list" data-tab="list"><span class="ic">☰</span>Registre</a>
+  <a href="#/settings" data-tab="settings"><span class="ic">⚙</span>Réglages</a>
+</nav>
+<div id="sheet"></div>
+<div id="toast" class="toast"></div>
+<input id="cam" type="file" accept="image/*" capture="environment" hidden>
+<input id="pdfin" type="file" accept="application/pdf" multiple hidden>
+
+<script>
+'use strict';
+const APP_VERSION = '2.0.0';
+
+/* ============================================================
+   Libellés (français seul à l'écran en V1, structure prête pour d'autres langues)
+   ============================================================ */
+const T = { fr: {
+  status_attente:'En attente', status_remis:'Remis', status_probleme:'Problème', status_retourne:'Refusé / retourné', status_archive:'Archivé',
+  home_pending:'En attente de remise', home_problems:'Problèmes', home_new:'+ Nouvelle livraison',
+  relay_missing:'Relais non configuré : les preuves et le registre restent sur le téléphone tant que les réglages ne sont pas faits.',
+  go_settings:'Réglages', retry:'Réessayer',
+  outbox_n:'{0} envoi(s) en attente', offline:'Hors ligne : envoi automatique au retour du réseau.',
+  no_receptionists:'Aucun réceptionniste enregistré. Ajoutez les noms dans les réglages avant la première livraison.',
+  step1:'1. Photos', step1_hint:'Le carton, puis le bon de livraison. Au moins une photo.',
+  shot_box:'Photo du carton', shot_bl:'Photo du bon de livraison', shot_other:'Autre photo',
+  step2:'2. Informations', supplier:'Fournisseur', supplier_other:'Nom du fournisseur', cartons:'Nombre de cartons',
+  bl:'N° du bon de livraison', optional:'(facultatif)', state:'État de la livraison', comment:'Commentaire',
+  comment_req:'(obligatoire : décrivez ce qui manque ou est abîmé)',
+  step3:'3. Nom et signature', receptionist:'Réceptionniste', signature:'Signature du réceptionniste',
+  sign_here:'Signez ici avec le doigt', clear:'Effacer', time_auto:'Heure enregistrée automatiquement : {0}',
+  back:'Retour', next:'Suivant', save:'Enregistrer', cancel:'Annuler',
+  err_photo:'Prenez au moins une photo.', err_supplier:'Choisissez le fournisseur.', err_state:'Choisissez l\'état de la livraison.',
+  err_comment:'Le commentaire est obligatoire si la livraison n\'est pas conforme.', err_name:'Choisissez votre nom.',
+  err_sig:'La signature est obligatoire.', err_service:'Choisissez le service destinataire.', err_recipient:'Indiquez le nom de la personne qui reçoit.',
+  err_note:'Le motif est obligatoire.',
+  saved:'Livraison {0} enregistrée. Preuve en cours d\'envoi.',
+  dup:'Attention : le bon n° {0} de {1} est déjà enregistré ({2} du {3}). Vérifiez qu\'il ne s\'agit pas d\'un doublon. Vous pouvez continuer.',
+  handover:'Remettre au service', service:'Service destinataire', recipient:'Nom de la personne qui reçoit',
+  confirm_handover:'Confirmer la remise', problem:'Signaler un problème', returned:'Refus / retour au fournisseur', archive:'Archiver',
+  note:'Motif', proof_ok:'Preuve envoyée ✓', proof_wait:'Preuve en attente d\'envoi',
+  search_ph:'Rechercher : n°, fournisseur, bon, nom…', all_active:'Tous (hors archivés)', all:'Tous les statuts',
+}};
+const LANG = 'fr';
+function t(k, ...a){ let s = (T[LANG] && T[LANG][k]) ?? k; a.forEach((v,i)=>{ s = s.replace('{'+i+'}', v); }); return s; }
+
+const STATUS = { ATTENTE:'En attente', REMIS:'Remis', PROBLEME:'Problème', RETOURNE:'Refusé / retourné', ARCHIVE:'Archivé' };
+const STATUS_CLASS = { 'En attente':'st-attente', 'Remis':'st-remis', 'Problème':'st-probleme', 'Refusé / retourné':'st-retourne', 'Archivé':'st-archive' };
+const STATES = ['Conforme','Manquant','Abîmé'];
+const SERVICES = ['Direction','Réception','Technique','Housekeeping','PDJ/Cuisine','Autre'];
+const DEFAULT_SUPPLIERS = ['Sligro','Bidfood','Java','Novadelta / Delta Cafés','Elis','bpost','DHL'];
+const REFUSALS = ['Aucune','Partielle','Totale'];
+const KIND_LABEL = { reception:'Réception', remise:'Remise au service', probleme:'Problème signalé', retour:'Refus / retour au fournisseur', rangement:'Rangé au frais', archive:'Archivage' };
+const RETENTION_DAYS = 90;   // non alimentaire uniquement ; l'alimentaire n'est jamais purgé (5 ans, manuel Accor)
+const STORE_LIMIT_MIN = 15;  // mise au frais après réception (PRO 2.1.1 §5, G-023 §4.2)
+const CALIB_MONTHS = 12;     // étalonnage du thermomètre (PRO 1.12.1, charte AABD)
+
+/* ============================================================
+   Module de stockage unique (IndexedDB).
+   Toute la persistance passe ici : pour basculer vers une base partagée
+   (ex. Supabase si un 2e appareil arrive), seul ce module est à réécrire.
+   ============================================================ */
+const Store = (() => {
+  const DB = 'aabd-livraisons', VER = 1;
+  let dbp = null;
+  function open(){
+    if (dbp) return dbp;
+    dbp = new Promise((res, rej) => {
+      const r = indexedDB.open(DB, VER);
+      r.onupgradeneeded = () => {
+        const db = r.result;
+        if (!db.objectStoreNames.contains('deliveries')) db.createObjectStore('deliveries', { keyPath:'id' });
+        if (!db.objectStoreNames.contains('outbox')) db.createObjectStore('outbox', { keyPath:'eventId' });
+        if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta');
+      };
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    return dbp;
+  }
+  async function run(store, mode, fn){
+    const db = await open();
+    return new Promise((res, rej) => {
+      const tx = db.transaction(store, mode);
+      const req = fn(tx.objectStore(store));
+      let out;
+      if (req) req.onsuccess = () => { out = req.result; };
+      tx.oncomplete = () => res(out);
+      tx.onerror = () => rej(tx.error);
+      tx.onabort = () => rej(tx.error || new Error('Transaction annulée'));
+    });
+  }
+  return {
+    all: (s) => run(s, 'readonly', st => st.getAll()),
+    get: (s, k) => run(s, 'readonly', st => st.get(k)),
+    put: (s, v, k) => run(s, 'readwrite', st => k === undefined ? st.put(v) : st.put(v, k)),
+    del: (s, k) => run(s, 'readwrite', st => st.delete(k)),
+    // Identifiant AABD-0001, incrémental, jamais réutilisé (le compteur ne redescend jamais)
+    async nextId(){
+      const db = await open();
+      return new Promise((res, rej) => {
+        const tx = db.transaction('meta', 'readwrite');
+        const st = tx.objectStore('meta');
+        let n;
+        const g = st.get('counter');
+        g.onsuccess = () => { n = (g.result || 0) + 1; st.put(n, 'counter'); };
+        tx.oncomplete = () => res('AABD-' + String(n).padStart(4, '0'));
+        tx.onerror = () => rej(tx.error);
+      });
+    }
+  };
+})();
+
+async function getSettings(){
+  const s = await Store.get('meta', 'settings');
+  return Object.assign({ receptionists:[], suppliers:DEFAULT_SUPPLIERS.slice(), thermoId:'', thermoCalib:'', thermoMethod:'',
+                         relayUrl:'', token:'', persisted:null }, s || {});
+}
+async function saveSettings(s){ await Store.put('meta', s, 'settings'); }
+
+/* ============================================================
+   Utilitaires
+   ============================================================ */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const V = $('#view');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nowIso = () => new Date().toISOString();
+const DTF = new Intl.DateTimeFormat('fr-BE', { timeZone:'Europe/Brussels', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', hourCycle:'h23' });
+function fmt(iso){
+  if (!iso) return '—';
+  const p = {}; DTF.formatToParts(new Date(iso)).forEach(x => p[x.type] = x.value);
+  return `${p.day}/${p.month}/${p.year} ${p.hour}:${p.minute}`;
+}
+const fmtDate = iso => fmt(iso).slice(0, 10);
+const norm = s => String(s || '').trim().toUpperCase().replace(/\s+/g, '');
+function toast(msg, err=false){
+  const el = $('#toast'); el.textContent = msg; el.className = 'toast show' + (err ? ' err' : '');
+  clearTimeout(toast._t); toast._t = setTimeout(() => el.className = 'toast', err ? 4200 : 3000);
+}
+function badge(status){ return `<span class="badge ${STATUS_CLASS[status] || ''}">${esc(status)}</span>`; }
+function chips(group, options, selected){
+  return `<div class="chips" data-group="${group}">${options.map(o => `<button type="button" class="chip${o === selected ? ' on' : ''}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+}
+function bindChips(root, group, onPick){
+  const box = $(`.chips[data-group="${group}"]`, root); if (!box) return;
+  box.addEventListener('click', e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    $$('.chip', box).forEach(x => x.classList.toggle('on', x === b));
+    onPick(b.dataset.v);
+  });
+}
+function proofOf(d){
+  if (d.demo) return { ok:true, label:'Démo (aucun mail)' };
+  const pending = (d.history || []).filter(h => h.eventId && !h.sent).length;
+  return pending ? { ok:false, label:t('proof_wait') } : { ok:true, label:t('proof_ok') };
+}
+
+/* ============================================================
+   HACCP à réception des denrées — cahier des charges v3 (30/09/2026)
+   Sources : RFR 2.1.1 / 2.1.2, PRO 2.1.1, PRO 1.6.1, PRO 1.12.1, charte AABD, G-023 §4.2
+   ============================================================ */
+const toNum = v => { const n = parseFloat(String(v ?? '').replace(/−/g, '-').replace(',', '.')); return Number.isFinite(n) ? n : null; };
+const fmtT = n => n === null || n === undefined ? '—' : String(n).replace('.', ',').replace('-', '−') + ' °C';
+// Norme / refus au-delà de. normMax = haut de la norme ; entre normMax et max = zone tolérée.
+// Familles sans norme (—) : pas de zone tolérée. core = mesure à cœur exigée si le seuil est dépassé.
+const HACCP_CATS = [
+  { k:'poisson',     l:'Poisson frais',                    short:'Poisson',          norm:'0 à 2 °C', normMax:2,   max:4 },
+  { k:'viande',      l:'Viande fraîche',                   short:'Viande',           norm:'1 à 4 °C', normMax:4,   max:7 },
+  { k:'hachis',      l:'Viande hachée',                    short:'Viande hachée',    norm:'1 à 2 °C', normMax:2,   max:2 },
+  { k:'volaille',    l:'Volaille fraîche',                 short:'Volaille',         norm:'1 à 2 °C', normMax:2,   max:4 },
+  { k:'charcuterie', l:'Charcuterie',                      short:'Charcuterie',      norm:'1 à 4 °C', normMax:4,   max:4 },
+  { k:'pasteurise',  l:'Semi-conserve / pasteurisé',       short:'Pasteurisé',       norm:'1 à 4 °C', normMax:4,   max:7 },
+  { k:'sousvide',    l:'Sous vide',                        short:'Sous vide',        norm:'1 à 4 °C', normMax:4,   max:5,   core:true },
+  { k:'laitier',     l:'Produit laitier non stérilisé',    short:'Laitier',          norm:'2 à 4 °C', normMax:4,   max:6 },
+  { k:'frais',       l:'« Tenir au frais »',               short:'Tenir au frais',   norm:'2 à 4 °C', normMax:4,   max:7 },
+  { k:'patisserie',  l:'Pâtisserie œufs-lait',             short:'Pâtisserie',       norm:'1 à 4 °C', normMax:4,   max:7 },
+  { k:'surgele',     l:'Surgelé',                          short:'Surgelé',          norm:'−18 °C',   normMax:-18, max:-15, core:true },
+  { k:'glace',       l:'Crème glacée',                     short:'Crème glacée',     norm:'−20 °C',   normMax:-20, max:-15, core:true },
+  { k:'crustaces',   l:'Crustacés et mollusques',          short:'Crustacés',        norm:'—',        normMax:10,  max:10 },
+  { k:'laitcru',     l:'Fromage au lait cru',              short:'Lait cru',         norm:'—',        normMax:7,   max:7 },
+  { k:'autre',       l:'Autre produit réfrigéré',          short:'Autre réfrigéré',  norm:'—',        normMax:7,   max:7 },
+];
+const CAT = Object.fromEntries(HACCP_CATS.map(c => [c.k, c]));
+// Familles proposées en un tap (les plus fréquentes au PDJ) ; les autres via « Autre famille… »
+const QUICK_CATS = ['surgele','charcuterie','laitier','viande','patisserie','frais','autre'];
+// Contrôle étendu RFR 2.1.2, reformulé : « Pas OK » = toujours un problème (le point 3 du papier est inversé).
+// y = zone jaune du formulaire = refus imposé. Points 12 à 24 = lignes de température ; 26 = « Rangé au frais » ; 27-28 = T° camion.
+const POINTS = [
+  { k:'1',   n:1,  s:'A', l:'Emballages propres, secs, intacts et fermés', rule:'pack' },
+  { k:'2',   n:2,  s:'A', l:'Date limite non manipulée', y:true },
+  { k:'3',   n:3,  s:'A', l:'Date limite présente, avec une marge suffisante' },
+  { k:'4',   n:4,  s:'A', l:'Boîtes intactes : ni rouillées, bombées, bosselées ou ouvertes, ne coulent pas', y:true },
+  { k:'5',   n:5,  s:'A', l:'Surgelés bien séparés, pas collés entre eux' },
+  { k:'6',   n:6,  s:'A', l:'Surgelés sans cristaux de glace' },
+  { k:'7',   n:7,  s:'B', l:'Viande, volaille, poisson, fruits de mer : odeur, couleur et texture normales, pas poisseux', y:true },
+  { k:'8',   n:8,  s:'C', l:'Fruits et légumes : odeur, couleur et texture normales' },
+  { k:'9',   n:9,  s:'C', l:'Fruits et légumes : ni insectes, ni nuisibles, ni moisissures', y:true },
+  { k:'10',  n:10, s:'D', l:'Produits secs : odeur, couleur et texture normales' },
+  { k:'11',  n:11, s:'D', l:'Produits secs : ni insectes, ni nuisibles, ni moisissures', y:true },
+  { k:'doc', n:'—', s:'D', l:'Documents et n° de lot disponibles', rule:'docs' },
+  { k:'25',  n:25, s:'F', l:'Température ambiante adaptée (environ 20 °C)' },
+  { k:'29',  n:29, s:'F', l:'Cabine du camion propre et hygiénique' },
+  { k:'30',  n:30, s:'F', l:'Livreur : hygiène personnelle correcte (tenue, ne fume pas)' },
+];
+const PT = Object.fromEntries(POINTS.map(p => [p.k, p]));
+const SECTIONS = { A:'A. Emballages', B:'B. Viande, volaille, poisson, fruits de mer', C:'C. Fruits et légumes', D:'D. Produits secs et documents', F:'F. Livraison (facultatif)' };
+const TRUCK_MAX_FRESH = 4, TRUCK_MAX_FROZEN = -15; // RFR 2.1.2 points 27 et 28
+
+// Évalue une ligne de température (valeurs saisies en texte)
+function evalLine(p){
+  const c = CAT[p.cat]; if (!c) return { verdict:null };
+  const pkg = toNum(p.pkgMax);                         // limite plus stricte de l'emballage : elle prévaut
+  const max = pkg !== null ? Math.min(c.max, pkg) : c.max;
+  const normMax = pkg !== null ? Math.min(c.normMax, pkg) : c.normMax;
+  const surface = toNum(p.temp);
+  if (surface === null) return { verdict:null, max, normMax };
+  const needCore = !!c.core && surface > max;          // surgelés, glaces, sous vide : la mesure à cœur fait foi
+  const core = needCore ? toNum(p.core) : null;
+  if (needCore && core === null) return { verdict:'À cœur', max, normMax, surface, needCore };
+  const eff = needCore ? core : surface;
+  const verdict = eff <= normMax ? 'Conforme' : eff <= max ? 'Toléré' : 'Refus';
+  return { verdict, eff, surface, core, needCore, max, normMax,
+           refused: verdict === 'Refus' || (verdict === 'Toléré' && p.decision === 'Refuser') };
+}
+// Analyse l'ensemble du contrôle alimentaire (saisie de l'assistant)
+function evalFood(h){
+  const lines = h.products.map(p => ({ p, e: evalLine(p) }));
+  const mustRefuse = [], blocked = [], issues = [], notes = [];
+  let mustTotal = false;
+  lines.forEach(({ p, e }) => {
+    const name = (p.name || '').trim() || (CAT[p.cat] || {}).l || 'Produit';
+    if (e.verdict === 'Refus') mustRefuse.push(`${name} à ${fmtT(e.eff)} (refus au-delà de ${fmtT(e.max)})`);
+    else if (e.verdict === 'Toléré' && p.decision === 'Refuser') issues.push(`${name} à ${fmtT(e.eff)} (toléré) : refusé`);
+    else if (e.verdict === 'Toléré' && p.decision === 'Accepter') notes.push(`${name} à ${fmtT(e.eff)} (toléré, accepté) : ${(p.remark || '').trim()}`);
+  });
+  h.nok.forEach(k => {
+    const pt = PT[k]; if (!pt) return;
+    if (pt.y) mustRefuse.push(`point ${pt.n} non respecté (« ${pt.l} »)`);
+    else if (pt.rule === 'pack'){
+      if (h.pack === '>5'){ mustTotal = true; issues.push('Emballages primaires abîmés (plus de 5 %) : tout renvoyer'); }
+      else blocked.push('Emballages primaires abîmés (moins de 5 %) : produits concernés bloqués, fournisseur averti');
+    }
+    else if (pt.rule === 'docs'){
+      if (h.docs === 'non') blocked.push('Documents / lots manquants : produits bloqués, renvoi à la prochaine livraison');
+      else notes.push('Documents / lots manquants : données transmises par le fournisseur, accepté');
+    }
+    else issues.push(`Point ${pt.n} non respecté (« ${pt.l} »)`);
+  });
+  const tf = toNum(h.truckFresh), tz = toNum(h.truckFrozen);
+  if (tf !== null && tf > TRUCK_MAX_FRESH) issues.push(`Camion froid positif à ${fmtT(tf)} (max ${fmtT(TRUCK_MAX_FRESH)})`);
+  if (tz !== null && tz > TRUCK_MAX_FROZEN) issues.push(`Camion surgelés à ${fmtT(tz)} (max ${fmtT(TRUCK_MAX_FROZEN)})`);
+  const minRefusal = mustTotal ? 'Totale' : (mustRefuse.length || lines.some(l => l.e.refused)) ? 'Partielle' : 'Aucune';
+  if (h.refusal !== 'Aucune') issues.push(`Refus ${h.refusal === 'Totale' ? 'total' : 'partiel'} de marchandise`);
+  return { lines, mustRefuse, mustTotal, minRefusal, blocked, notes,
+           issues: mustRefuse.map(x => 'Refus imposé : ' + x).concat(blocked, issues) };
+}
+// Valeur « Lot n° » du registre (PRO 1.6.1)
+function traceValue(p, dateStr){
+  return { bon:'Voir bon de livraison', lot:(p.lot || '').trim(), dlc:'DLC ' + (p.dlc || '').trim(), jour:dateStr, photo:'Voir photo étiquette' }[p.trace] || '';
+}
+const TRACE_LABEL = { bon:'Lot sur le bon', lot:'N° de lot', dlc:'DLC', jour:'Frais du jour', photo:'Photo étiquette' };
+function haccpSummary(h){
+  if (!h || h.food !== 'Oui') return '';
+  const r = h.lines.filter(l => l.refused).length, tol = h.lines.filter(l => l.verdict === 'Toléré' && !l.refused).length;
+  return [`HACCP ${h.ok ? 'conforme' : 'NON conforme'}`, `${h.lines.length} produit(s) mesuré(s)`,
+          tol ? `${tol} toléré(s) accepté(s)` : '', r ? `${r} refusé(s)` : '',
+          h.nok.length ? `${h.nok.length} point(s) pas OK` : 'contrôle étendu OK',
+          h.refusal !== 'Aucune' ? (h.refusal === 'Totale' ? 'refus total' : 'refus partiel') : ''].filter(Boolean).join(' · ');
+}
+const initials = name => String(name || '').split(/[\s-]+/).filter(Boolean).map(w => w[0].toUpperCase()).join('');
+function monthsSince(ymd){
+  if (!ymd) return null;
+  const a = new Date(ymd + 'T12:00:00'), b = new Date();
+  return (b.getFullYear() - a.getFullYear()) * 12 + (b.getMonth() - a.getMonth()) - (b.getDate() < a.getDate() ? 1 : 0);
+}
+const fmtYmd = ymd => ymd ? ymd.split('-').reverse().join('/') : '—';
+// Saisie de température : texte (virgule acceptée) + bouton ± pour le signe moins
+function tempInput(field, value, placeholder){
+  return `<div class="tin"><button type="button" class="sign" data-sign="${field}" aria-label="Changer le signe">±</button>
+    <input class="inp" data-pf="${field}" inputmode="decimal" autocomplete="off" value="${esc(value)}" placeholder="${placeholder || ''}"><span>°C</span></div>`;
+}
+const VERDICT_CLASS = { 'Conforme':'v-ok', 'Toléré':'v-tol', 'Refus':'v-bad', 'À cœur':'v-tol' };
+
+/* ============================================================
+   Photos : compression canvas (côté long ~1600 px, JPEG ~0,7, cible ~200 Ko)
+   ============================================================ */
+async function compressImage(file){
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Image illisible')); i.src = url; });
+    let max = 1600, q = 0.7, data = '';
+    for (let k = 0; k < 4; k++){
+      const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+      x.drawImage(img, 0, 0, c.width, c.height);
+      data = c.toDataURL('image/jpeg', q);
+      if (data.length * 0.75 <= 260000) break;
+      max = Math.round(max * 0.82); q = Math.max(0.5, q - 0.08);
+    }
+    return data;
+  } finally { URL.revokeObjectURL(url); }
+}
+function takePhoto(){
+  return new Promise(resolve => {
+    const inp = $('#cam'); inp.value = '';
+    inp.onchange = async () => {
+      const f = inp.files && inp.files[0];
+      if (!f) return resolve(null);
+      try { resolve(await compressImage(f)); } catch(e){ toast(e.message, true); resolve(null); }
+    };
+    inp.click();
+  });
+}
+
+/* ============================================================
+   Bons de livraison PDF (Sligro) : lecture pour contrôler la livraison sans recopier
+   pdf.js est chargé à la demande (réseau requis la 1re fois, puis mis en cache par le service worker)
+   ============================================================ */
+const PDFJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+const PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+let pdfjsReady = null;
+function loadPdfJs(){
+  if (pdfjsReady) return pdfjsReady;
+  pdfjsReady = new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = PDFJS_URL;
+    s.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER; res(window.pdfjsLib); };
+    s.onerror = () => { pdfjsReady = null; rej(new Error('Lecteur PDF indisponible : vérifiez la connexion et réessayez.')); };
+    document.head.appendChild(s);
+  });
+  return pdfjsReady;
+}
+// Texte du PDF, reconstruit ligne par ligne (regroupement des morceaux par ordonnée)
+async function pdfTextLines(buf){
+  const lib = await loadPdfJs();
+  const doc = await lib.getDocument({ data: buf }).promise;
+  const out = [];
+  for (let i = 1; i <= doc.numPages; i++){
+    const tc = await (await doc.getPage(i)).getTextContent();
+    const rows = [];
+    tc.items.forEach(it => {
+      if (!it.str || !it.str.trim()) return;
+      const y = it.transform[5];
+      let r = rows.find(r => Math.abs(r.y - y) <= 2);
+      if (!r){ r = { y, items: [] }; rows.push(r); }
+      r.items.push({ x: it.transform[4], s: it.str });
+    });
+    rows.sort((a, b) => b.y - a.y);
+    rows.forEach(r => out.push(r.items.sort((a, b) => a.x - b.x).map(i => i.s).join(' ').replace(/\s+/g, ' ').trim()));
+  }
+  return out;
+}
+const CRATE_RE = /CRAT|CRATE|CAISSE|LEEGGOED|EMBALLAGE/;
+function parseSligro(lines){
+  const txt = lines.join('\n');
+  if (!/SLIGRO/i.test(txt) || !/L\s?I\s?V\s?R\s?A\s?I\s?S\s?O\s?N/.test(txt)) return null;
+  const head = txt.match(/(\d{1,2})-(\d{2})-(\d{4})\s+(\d{13})/); // le jour peut n'avoir qu'un chiffre (9-07-2026)
+  const order = txt.match(/Votre num[ée]ro\s*:\s*(\S+)/i);
+  const items = [], seen = new Set();
+  let crates = 0, totals = null;
+  lines.forEach((l, idx) => {
+    let m = l.match(/^(\d{4,6}) (\d+) (\d+) (\d+) ([A-Z]{2}) (.+?) ([A-Z0-9]) (?:\* ?)?([\d.]+,\d{2}) ([\d.]+,\d{2})$/);
+    const c = !m && l.match(/^(\d{4,6}) (\d+) (\d+) (\d+) ([A-Z]{2}) (.+?) 0$/);
+    if (c){ crates += +c[3]; return; }
+    if (m){
+      const desc = m[6].trim();
+      if (CRATE_RE.test(desc)){ crates += +m[3]; return; }
+      items.push({ art: m[1], ordered: +m[2], delivered: +m[3], received: +m[3], unit: m[5], desc, price: m[8], amount: m[9], cat: guessCat(desc, m[5]) });
+      return;
+    }
+    if (/^FAVV/.test(l)){
+      for (let k = idx + 1; k < Math.min(lines.length, idx + 4); k++){
+        const t = lines[k].match(/^(\d+) ([\d.]+,\d{2}) ([\d.]+,\d{2}) ([\d.]+,\d{2})/);
+        if (t){ totals = { colli: +t[1], goods: t[2], crates: t[4] }; break; }
+      }
+    }
+  });
+  if (!head && !items.length) return null;
+  return { supplier: 'Sligro', number: head ? head[4] : '', date: head ? `${head[1].padStart(2, '0')}/${head[2]}/${head[3]}` : '', order: order ? order[1] : '',
+           items, crates, totals };
+}
+// Catégorie HACCP probable d'après le libellé (simple suggestion, modifiable)
+// « SG » est la marque Sligro, pas un marqueur de surgelé : on combine marque + type de produit.
+function guessCat(desc, unit){
+  const d = desc.toUpperCase();
+  if (/MAGNUM|GLACE|IJS|COOKIE DOUGH|FUDGE|CHEESECAKE/.test(d)) return 'glace';
+  if (/BRIDOR|DWBH|PAST\.|SURGEL|DIEPVR/.test(d)) return 'surgele';
+  if (/(^|\s)SG\s/.test(d) && unit !== 'BT' &&
+      /PAIN|CROISSANT|VIENNOIS|PIZZA|CREPE|DONUT|BEIGNET|PICCOLO|PAVE|TAGLIAT|LASAGNE|MACARONI|PENNE|MEL\.|FRUITS DES BOIS|FRITES/.test(d)) return 'surgele';
+  if (/HACH/.test(d)) return 'hachis';
+  if (/JAMBON|BACON|LARDON|SALAMI|FILET DE POULET|CHARCUT|SAUCISS/.test(d)) return 'charcuterie';
+  if (/(LAIT|BEURRE|FROMAGE|YAOURT|YOGH|CREME|MASCARPONE)/.test(d) && !/CHOCO LAIT|TARTINER|BISCUIT|SOYA/.test(d)) return 'laitier';
+  if (/OEUFS BROUILL|SALADE|FRAIS/.test(d) && !/FROMAGE FRAIS/.test(d)) return 'frais';
+  return null;
+}
+const PERISHABLE_ORDER = ['surgele','glace','charcuterie','laitier','frais','hachis'];
+function perishables(items){
+  return items.filter(i => i.cat).sort((a, b) => PERISHABLE_ORDER.indexOf(a.cat) - PERISHABLE_ORDER.indexOf(b.cat));
+}
+const bufToB64 = buf => { let s = ''; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
+function pickPdfs(){
+  return new Promise(resolve => {
+    const inp = $('#pdfin'); inp.value = '';
+    inp.onchange = () => resolve([...(inp.files || [])]);
+    inp.click();
+  });
+}
+// Lit un ou plusieurs PDF : renvoie les bons reconnus + les fichiers (base64) à joindre au rapport
+async function readDeliveryPdfs(files){
+  const res = [];
+  for (const f of files){
+    const buf = await f.arrayBuffer();
+    const b64 = bufToB64(buf);               // avant pdf.js, qui « détache » le buffer
+    let parsed = null, error = '';
+    try { parsed = parseSligro(await pdfTextLines(buf.slice(0))); } catch(e){ error = e.message; }
+    res.push({ name: f.name, data: 'data:application/pdf;base64,' + b64, size: buf.byteLength, parsed, error });
+  }
+  return res;
+}
+
+/* ============================================================
+   Signature au doigt (pointer events)
+   ============================================================ */
+function mountSignature(canvas, onChange){
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const r = canvas.getBoundingClientRect();
+  canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.lineWidth = 2.6 * dpr; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#111';
+  let drawing = false, last = null, ink = 0;
+  const pos = e => { const b = canvas.getBoundingClientRect(); return { x:(e.clientX - b.left) * dpr, y:(e.clientY - b.top) * dpr }; };
+  canvas.addEventListener('pointerdown', e => { drawing = true; last = pos(e); canvas.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.arc(last.x, last.y, ctx.lineWidth/2, 0, Math.PI*2); ctx.fillStyle='#111'; ctx.fill(); ink++; e.preventDefault(); });
+  canvas.addEventListener('pointermove', e => {
+    if (!drawing) return;
+    const p = pos(e); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke();
+    ink += Math.hypot(p.x - last.x, p.y - last.y) / dpr; last = p; e.preventDefault();
+  });
+  const end = () => { if (drawing){ drawing = false; onChange && onChange(); } };
+  canvas.addEventListener('pointerup', end); canvas.addEventListener('pointercancel', end); canvas.addEventListener('pointerleave', end);
+  return {
+    isEmpty: () => ink < 25, // un simple point ou trait minuscule ne vaut pas signature
+    clear(){ ctx.clearRect(0, 0, canvas.width, canvas.height); ink = 0; onChange && onChange(); },
+    toPng(){
+      const w = 600, h = Math.round(canvas.height * w / canvas.width);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(canvas, 0, 0, w, h);
+      return c.toDataURL('image/png');
+    }
+  };
+}
+function signatureBlock(){
+  return `<div class="sigwrap"><canvas></canvas><div class="ph">${t('sign_here')}</div></div>
+    <div class="sigbar"><span>${t('signature')}</span><button type="button" class="btn small ghost" data-sig-clear>${t('clear')}</button></div>`;
+}
+function wireSignature(root){
+  const cv = $('.sigwrap canvas', root), ph = $('.sigwrap .ph', root);
+  const sig = mountSignature(cv, () => { ph.hidden = !sig.isEmpty(); });
+  $('[data-sig-clear]', root).onclick = () => sig.clear();
+  return sig;
+}
+
+/* ============================================================
+   File d'envoi (outbox) vers le relais Apps Script
+   ============================================================ */
+const b64 = dataUrl => dataUrl.split(',')[1];
+function deliverySnapshot(d){
+  return { id:d.id, supplier:d.supplier, cartons:d.cartons, blNumber:d.blNumber || '', state:d.state, comment:d.comment || '',
+           receptionist:d.receptionist, receivedAt:d.receivedAt, status:d.status,
+           haccp: d.haccp && d.haccp.food === 'Oui' ? d.haccp : null,
+           blCheck: d.blCheck ? Object.assign({}, d.blCheck, { items: undefined }) : null,
+           handover: d.handover ? { service:d.handover.service, recipient:d.handover.recipient, by:d.handover.by, at:d.handover.at } : null };
+}
+async function queueEvent(d, h, attachments){
+  const ev = {
+    eventId: h.eventId, deliveryId: d.id, kind: h.kind, createdAt: h.at, tries: 0, lastError: '',
+    payload: { eventId: h.eventId, kind: h.kind, delivery: deliverySnapshot(d),
+               event: { at: h.at, by: h.by, note: h.note || '', service: h.service || '', recipient: h.recipient || '' },
+               attachments }
+  };
+  await Store.put('outbox', ev);
+  flushOutbox();
+}
+let flushing = false;
+async function flushOutbox(){
+  if (flushing) return;
+  const s = await getSettings();
+  if (!s.relayUrl || !s.token || !navigator.onLine) { refreshChrome(); return; }
+  flushing = true;
+  try {
+    const items = (await Store.all('outbox')).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    for (const ev of items){
+      try {
+        const r = await fetch(s.relayUrl, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+                                            body: JSON.stringify(Object.assign({}, ev.payload, { token: s.token })) });
+        const j = await r.json().catch(() => ({ ok:false, error:'Réponse illisible du relais (HTTP ' + r.status + ')' }));
+        if (!j.ok) throw new Error(j.error || 'Refusé par le relais');
+        await Store.del('outbox', ev.eventId);
+        const d = await Store.get('deliveries', ev.deliveryId);
+        if (d){ (d.history || []).forEach(h => { if (h.eventId === ev.eventId){ h.sent = true; h.sentAt = nowIso(); } }); await Store.put('deliveries', d); }
+      } catch(e){
+        ev.tries++; ev.lastError = String(e.message || e); ev.lastTry = nowIso();
+        await Store.put('outbox', ev);
+        break; // on garde l'ordre chronologique : on réessaiera tout au prochain passage
+      }
+    }
+  } finally {
+    flushing = false;
+    refreshChrome();
+    if (['home','fiche','settings'].includes(route.name)) render(true);
+  }
+}
+window.addEventListener('online', () => { refreshChrome(); flushOutbox(); });
+window.addEventListener('offline', refreshChrome);
+function refreshChrome(){ $('#net').hidden = navigator.onLine; }
+
+/* ============================================================
+   Opérations métier
+   ============================================================ */
+// Enregistrement HACCP définitif à partir de la saisie de l'assistant
+// (les photos d'étiquettes et du refus ne sont pas stockées ici : elles rejoignent d.photos)
+function buildHaccp(w, s, atIso){
+  if (w.food !== 'Oui') return { food:'Non' };
+  const h = w.haccp, ev = evalFood(h), day = fmtDate(atIso);
+  return {
+    food:'Oui',
+    thermo: { id: s.thermoId || '', calib: s.thermoCalib || '', method: s.thermoMethod || '' },
+    lines: ev.lines.map(({ p, e }) => {
+      const c = CAT[p.cat];
+      return { cat:p.cat, catLabel:c.l, name:p.name.trim(), qty:(p.qty || '').trim(), trace:p.trace, lot:traceValue(p, day),
+               temp:e.surface, core:e.core, eff:e.eff, needCore:!!e.needCore, pkgMax:toNum(p.pkgMax), norm:c.norm, max:e.max,
+               verdict:e.verdict, decision: e.verdict === 'Toléré' ? (p.decision === 'Accepter' ? 'Accepté' : 'Refusé') : e.verdict === 'Refus' ? 'Refusé' : 'Accepté',
+               remark:(p.remark || '').trim(), refused:!!e.refused };
+    }),
+    nok: h.nok.map(k => ({ k, n: PT[k].n, l: PT[k].l, y: !!PT[k].y })),
+    pack: h.nok.includes('1') ? h.pack : '', docs: h.nok.includes('doc') ? h.docs : '',
+    truckFresh: toNum(h.truckFresh), truckFrozen: toNum(h.truckFrozen),
+    refusal: h.refusal, isolated: h.refusal !== 'Aucune' ? h.isolated : '', blocked: ev.blocked,
+    action: (h.action || '').trim(), issues: ev.issues, notes: ev.notes, ok: ev.issues.length === 0,
+    storedAt: null, storedBy: '', storedDelay: null, storedRemark: ''
+  };
+}
+function initialStatus(state, haccp){
+  if (haccp && haccp.refusal === 'Totale') return STATUS.RETOURNE;
+  return state === 'Conforme' && (!haccp || haccp.food !== 'Oui' || haccp.ok) ? STATUS.ATTENTE : STATUS.PROBLEME;
+}
+const isFood = d => !!(d.haccp && d.haccp.food === 'Oui');
+async function createDelivery(w){
+  const s = await getSettings();
+  const id = await Store.nextId();
+  const at = nowIso();
+  const haccp = buildHaccp(w, s, at);
+  const photos = w.photos.slice();
+  if (haccp.food === 'Oui'){
+    w.haccp.products.forEach(p => { if (p.label) photos.push({ label: 'Étiquette ' + (p.name.trim() || CAT[p.cat].l), data: p.label }); });
+    if (w.haccp.refusalPhoto) photos.push({ label: 'Marchandise refusée', data: w.haccp.refusalPhoto });
+  }
+  const status = initialStatus(w.state, haccp);
+  const note = [w.state + (w.comment.trim() ? ' — ' + w.comment.trim() : ''), haccpSummary(haccp)].filter(Boolean).join(' · ');
+  const h = { at, kind:'reception', status, by:w.receptionist, note, eventId: id + '-reception-' + Date.now(), sent:false };
+  const d = { id, receivedAt: at, supplier: w.supplier, cartons: w.cartons, blNumber: w.bl.trim(), state: w.state, comment: w.comment.trim(),
+              receptionist: w.receptionist, signature: w.signature, photos, haccp, status, history:[h], handover:null, demo:false,
+              blCheck: blCheckSummary(w.blDoc), pdfs: (w.pdfs || []).map(p => ({ name: p.name, data: p.data })) };
+  await Store.put('deliveries', d);
+  const att = d.photos.map((p, i) => ({ name: `${id}_${slug(p.label)}_${i + 1}.jpg`, mime:'image/jpeg', data: b64(p.data) }));
+  att.push({ name: `${id}_signature-reception.png`, mime:'image/png', data: b64(d.signature) });
+  d.pdfs.forEach((p, i) => att.push({ name: `${id}_bon-livraison${d.pdfs.length > 1 ? '_' + (i + 1) : ''}.pdf`, mime:'application/pdf', data: b64(p.data) }));
+  await queueEvent(d, h, att);
+  return d;
+}
+async function changeStatus(d, kind, status, info){
+  const at = nowIso();
+  const h = { at, kind, status, by: info.by, note: info.note || '', service: info.service || '', recipient: info.recipient || '',
+              eventId: kind === 'archive' || d.demo ? null : `${d.id}-${kind}-${Date.now()}`, sent: kind === 'archive' || d.demo };
+  d.status = status; d.history.push(h);
+  if (kind === 'remise') d.handover = { service: info.service, recipient: info.recipient, by: info.by, at, signature: info.signature };
+  if (kind === 'archive') d.archivedAt = at;
+  if (info.photo) d.photos.push({ label: 'Refus / retour', data: info.photo });
+  await Store.put('deliveries', d);
+  if (h.eventId){
+    const att = [];
+    if (info.signature) att.push({ name: `${d.id}_signature-${kind}.png`, mime:'image/png', data: b64(info.signature) });
+    if (info.photo) att.push({ name: `${d.id}_photo-${kind}.jpg`, mime:'image/jpeg', data: b64(info.photo) });
+    await queueEvent(d, h, att);
+  }
+}
+// « Rangé au frais » : appuyé au retour au comptoir (le GSM n'entre pas en cuisine)
+async function markStored(d, by, remark){
+  const at = nowIso();
+  const delay = Math.max(0, Math.round((Date.parse(at) - Date.parse(d.receivedAt)) / 60000));
+  const H = d.haccp;
+  Object.assign(H, { storedAt: at, storedBy: by, storedDelay: delay, storedRemark: remark || '' });
+  if (delay > STORE_LIMIT_MIN){
+    H.issues.push(`Mise au frais ${delay} min après la réception (limite ${STORE_LIMIT_MIN} min)`);
+    H.ok = false;
+    if (d.status === STATUS.ATTENTE) d.status = STATUS.PROBLEME;
+  }
+  const h = { at, kind:'rangement', status: d.status, by, note: `Rangé au frais ${delay} min après la réception${remark ? ' — ' + remark : ''}`,
+              eventId: d.demo ? null : `${d.id}-rangement-${Date.now()}`, sent: !!d.demo };
+  d.history.push(h);
+  await Store.put('deliveries', d);
+  if (h.eventId) await queueEvent(d, h, []);
+  return delay;
+}
+const slug = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/* ============================================================
+   Routage (hash → le bouton retour Android fonctionne)
+   ============================================================ */
+let route = { name:'home', param:null };
+function parseHash(){
+  const h = location.hash.replace(/^#\/?/, '');
+  const i = h.indexOf('/');
+  const name = (i < 0 ? h : h.slice(0, i)) || 'home';
+  const param = i < 0 ? null : decodeURIComponent(h.slice(i + 1));
+  return { name, param };
+}
+window.addEventListener('hashchange', () => { route = parseHash(); render(); });
+async function render(keepScroll){
+  const y = window.scrollY;
+  $$('.tabs a').forEach(a => a.classList.toggle('on', a.dataset.tab === ({ fiche:'list', rfr:'list', new:'home' }[route.name] || route.name)));
+  V.style.maxWidth = route.name === 'rfr' ? '1200px' : '';
+  const views = { home: viewHome, list: viewList, fiche: viewFiche, new: viewNew, settings: viewSettings, rfr: viewRfr };
+  await (views[route.name] || viewHome)();
+  window.scrollTo(0, keepScroll ? y : 0);
+}
+
+/* ============================================================
+   Accueil
+   ============================================================ */
+function thermoAlert(s){
+  if (!s.thermoId || !s.thermoCalib) return 'Thermomètre de réception non renseigné (n° d\'inventaire et date du dernier étalonnage).';
+  const m = monthsSince(s.thermoCalib);
+  return m >= CALIB_MONTHS ? `Étalonnage du thermomètre ${s.thermoId} dépassé : dernier le ${fmtYmd(s.thermoCalib)} (il y a ${m} mois, maximum ${CALIB_MONTHS}).` : '';
+}
+async function bannersHtml(opts = {}){
+  const [s, ob, ds] = await Promise.all([getSettings(), Store.all('outbox'), Store.all('deliveries')]);
+  let h = '';
+  if (!s.relayUrl || !s.token) h += `<div class="banner warn"><span>${t('relay_missing')}</span><a class="btn small" href="#/settings">${t('go_settings')}</a></div>`;
+  if (ob.length){
+    const last = ob.map(o => o.lastError).filter(Boolean).pop();
+    h += `<div class="banner ${last ? 'bad' : 'warn'}"><span><b>${t('outbox_n', ob.length)}</b>${!navigator.onLine ? '<br>' + t('offline') : last ? '<br><span class="small">Dernière erreur : ' + esc(last) + '</span>' : ''}</span>
+          <button class="btn small" data-retry>${t('retry')}</button></div>`;
+  }
+  // Denrées pas encore rangées au frais
+  if (!opts.noStore){
+    ds.filter(d => isFood(d) && !d.demo && !d.haccp.storedAt && d.status !== STATUS.RETOURNE && d.status !== STATUS.ARCHIVE).forEach(d => {
+      const min = Math.round((Date.now() - Date.parse(d.receivedAt)) / 60000);
+      const late = min > STORE_LIMIT_MIN;
+      h += `<a class="banner ${late ? 'bad' : 'warn'}" href="#/fiche/${encodeURIComponent(d.id)}" style="text-decoration:none">
+        <span>❄ <b>${esc(d.id)} · ${esc(d.supplier)}</b> à ranger au frais : reçu il y a ${min} min${late ? ` (plus de ${STORE_LIMIT_MIN} min)` : ''}</span><span class="btn small">Rangé au frais</span></a>`;
+    });
+  }
+  const ta = thermoAlert(s);
+  if (ta) h += `<div class="banner bad"><span>🌡 ${esc(ta)}</span><a class="btn small" href="#/settings">${t('go_settings')}</a></div>`;
+  if (!s.receptionists.length) h += `<div class="banner info"><span>${t('no_receptionists')}</span><a class="btn small" href="#/settings">${t('go_settings')}</a></div>`;
+  return h;
+}
+function wireBanners(){ const b = $('[data-retry]'); if (b) b.onclick = () => { toast('Envoi en cours…'); flushOutbox(); }; }
+
+async function viewHome(){
+  const ds = await Store.all('deliveries');
+  const pending = ds.filter(d => d.status === STATUS.ATTENTE).length;
+  const probs = ds.filter(d => d.status === STATUS.PROBLEME).length;
+  V.innerHTML = `${await bannersHtml()}
+    <div class="counters">
+      <a class="counter wait" href="#/list/${encodeURIComponent(STATUS.ATTENTE)}"><div class="n">${pending}</div><div class="l">${t('home_pending')}</div></a>
+      <a class="counter pb" href="#/list/${encodeURIComponent(STATUS.PROBLEME)}"><div class="n">${probs}</div><div class="l">${t('home_problems')}</div></a>
+    </div>
+    <a class="btn primary hero" href="#/new">${t('home_new')}</a>`;
+  wireBanners();
+}
+
+/* ============================================================
+   Nouvelle livraison
+   Non alimentaire : Type → Photos → [Contrôle du bon] → Infos → Nom et signature
+   Alimentaire     : Type → Photos → [Contrôle du bon] → Infos → Températures → Contrôle étendu → Nom et signature
+   ============================================================ */
+let W = null;
+const newProduct = () => ({ cat:'', more:false, name:'', qty:'', trace:'', lot:'', dlc:'', label:null, temp:'', core:'', pkgMax:'', showPkg:false, decision:'', remark:'' });
+function freshWizard(){
+  return { step:'type', food:'', photos:[], pdfs:[], blDoc:null, autoComment:'', supplier:'', supplierOther:'', cartons:1, bl:'', state:'', comment:'', receptionist:'', signature:null,
+           haccp:{ products:[], nok:[], reviewed:false, pack:'', docs:'', truckFresh:'', truckFrozen:'', refusal:'Aucune', showRefusal:false, isolated:'', refusalPhoto:null, action:'' } };
+}
+function wizardDirty(){ return W && (W.photos.length || W.pdfs.length || W.supplier || W.bl || W.state || W.comment); }
+const wizardSteps = () => ['type', 'photos'].concat(W.blDoc && W.blDoc.items.length ? ['bon'] : []).concat(['infos'])
+  .concat(W.food === 'Oui' ? ['produits', 'etendu'] : []).concat(['sign']);
+const hasBLPhoto = () => W.photos.some(p => p.label === 'Bon de livraison');
+const hasBL = () => hasBLPhoto() || W.pdfs.length > 0;
+const sumDelivered = items => items.reduce((s, i) => s + i.delivered, 0);
+const blZone = cat => cat === 'surgele' || cat === 'glace' ? 0 : cat ? 1 : 2;
+const ZONE_LABEL = ['❄ Surgelés : au congélateur en premier', '🌡 Frais : au frigo', '📦 Sec / ambiant'];
+// Fusionne les bons PDF reconnus (une livraison peut arriver avec 2 bons, ex. Sligro du 23/07)
+function rebuildBlDoc(){
+  const docs = W.pdfs.map(p => p.parsed).filter(Boolean);
+  if (!docs.length){ W.blDoc = null; return; }
+  W.blDoc = {
+    supplier: docs[0].supplier,
+    numbers: docs.map(d => d.number).filter(Boolean),
+    dates: [...new Set(docs.map(d => d.date).filter(Boolean))],
+    orders: docs.map(d => d.order).filter(Boolean),
+    // Ordre de rangement : surgelés, puis frais, puis sec (le froid d'abord, règle des 15 min)
+    items: docs.flatMap(d => d.items.map(i => ({ ...i, bl: d.number, zone: blZone(i.cat) }))).sort((a, b) => a.zone - b.zone),
+    crates: docs.reduce((s, d) => s + d.crates, 0),
+    goods: docs.map(d => d.totals && d.totals.goods).filter(Boolean),
+    // Contrôle de lecture : articles + caisses = total colis imprimé en bas du bon
+    readOk: docs.every(d => d.totals && sumDelivered(d.items) + d.crates === d.totals.colli)
+  };
+}
+// Résumé du contrôle du bon, enregistré dans la fiche et envoyé dans le rapport
+function blCheckSummary(D){
+  if (!D) return null;
+  const missing = D.items.filter(i => i.received < i.delivered).map(i => ({ desc: i.desc, qty: i.delivered - i.received }));
+  const extra = D.items.filter(i => i.received > i.delivered).map(i => ({ desc: i.desc, qty: i.received - i.delivered }));
+  const shortages = D.items.filter(i => i.delivered < i.ordered).map(i => ({ desc: i.desc, ordered: i.ordered, delivered: i.delivered }));
+  return { supplier: D.supplier, numbers: D.numbers, dates: D.dates, orders: D.orders, articles: D.items.length, colis: sumDelivered(D.items),
+           crates: D.crates, goods: D.goods, readOk: D.readOk, allOk: !missing.length && !extra.length, missing, extra, shortages,
+           items: D.items.map(i => ({ art: i.art, desc: i.desc, ordered: i.ordered, delivered: i.delivered, received: i.received })) };
+}
+function blAutoComment(D){
+  const c = blCheckSummary(D);
+  const parts = c.missing.map(m => `${m.qty}× ${m.desc} manquant`).concat(c.extra.map(m => `${m.qty}× ${m.desc} en trop`));
+  return parts.length ? 'Contrôle du bon : ' + parts.join(' ; ') : '';
+}
+function goStep(dir){ const st = wizardSteps(); W.step = st[Math.max(0, Math.min(st.length - 1, st.indexOf(W.step) + dir))]; render(); }
+const redBox = html => `<div class="warnbox" style="background:var(--bad-soft);color:var(--bad);border-color:#F1B8B2">${html}</div>`;
+const bigToggle = (attr, on, label) =>
+  `<button type="button" class="chip${on ? ' on' : ''}" ${attr} style="width:100%;min-height:60px;font-size:17px;text-align:left">${on ? '✓' : '○'} ${label}</button>`;
+// Change le signe d'une saisie de température (clavier numérique Samsung sans « − »)
+const flipSign = v => { v = String(v || '').trim(); return v.startsWith('-') || v.startsWith('−') ? v.slice(1) : '-' + v; };
+
+// ---------- Étape « Températures » : une ligne par produit sensible ----------
+function verdictHtml(p){
+  const e = evalLine(p), c = CAT[p.cat];
+  if (!c || e.verdict === null) return '';
+  if (e.verdict === 'À cœur') return redBox(`Surface ${fmtT(e.surface)} &gt; ${fmtT(e.max)} : <b>mesure à cœur obligatoire</b> (sonde désinfectée). C'est elle qui fait foi.`);
+  const base = e.needCore ? `À cœur ${fmtT(e.eff)} (surface ${fmtT(e.surface)})` : fmtT(e.eff);
+  if (e.verdict === 'Conforme') return `<div class="verdict v-ok">Conforme · ${base} · norme ${c.norm}</div>`;
+  if (e.verdict === 'Toléré') return `<div class="verdict v-tol">Toléré · ${base} · norme ${c.norm}, refus au-delà de ${fmtT(e.max)}</div>`;
+  return `<div class="verdict v-bad">Refus imposé · ${base} · refus au-delà de ${fmtT(e.max)}</div>`;
+}
+function productsStepHtml(h){
+  const blPhoto = hasBLPhoto(), withBL = hasBL();
+  return `
+    <div class="banner info" style="display:block">🧼 <b>Désinfectez la sonde</b> avant et après chaque mesure.
+      Surgelés, glaces et sous vide : sonde <b>entre 2 emballages</b> ; si le seuil est dépassé, l'app demande une mesure à cœur.</div>
+    ${h.products.map((p, i) => {
+      const c = CAT[p.cat], e = evalLine(p), quick = QUICK_CATS.includes(p.cat) || !p.cat;
+      return `<div class="card prod" data-i="${i}">
+        <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Produit ${i + 1}</h3>
+          ${h.products.length > 1 ? `<button type="button" class="btn small ghost" data-prm="${i}" style="min-height:40px">Retirer</button>` : ''}</div>
+        <label class="f">Désignation</label>
+        <input class="inp" data-pf="name" value="${esc(p.name)}" autocomplete="off" placeholder="Ex. : croissants beurre, jambon cuit">
+        <label class="f">Famille</label>
+        <div class="chips" data-pcat="${i}">${QUICK_CATS.map(k => `<button type="button" class="chip${p.cat === k ? ' on' : ''}" data-v="${k}">${esc(CAT[k].short)}</button>`).join('')}
+          <button type="button" class="chip${!quick || p.more ? ' on' : ''}" data-v="__more">Autre famille…</button></div>
+        ${!quick || p.more ? `<select class="inp" data-pf="cat" style="margin-top:8px"><option value="">— Famille —</option>${HACCP_CATS.map(x => `<option value="${x.k}"${p.cat === x.k ? ' selected' : ''}>${esc(x.l)} (${x.norm === '—' ? 'refus' : 'norme ' + x.norm + ', refus'} au-delà de ${fmtT(x.max)})</option>`).join('')}</select>` : ''}
+        ${c ? `
+          <label class="f">Température mesurée <span class="opt">(norme ${c.norm}, refus au-delà de ${fmtT(c.max)})</span></label>
+          ${tempInput('temp', p.temp, c.max < 0 ? '−18' : '3,5')}
+          ${e.needCore ? `<label class="f">Mesure à cœur <span class="opt">(sonde désinfectée)</span></label>${tempInput('core', p.core, '')}` : ''}
+          <div data-verdict>${verdictHtml(p)}</div>
+          ${e.verdict === 'Toléré' ? `<label class="f">Décision</label>${chips('dec' + i, ['Accepter', 'Refuser'], p.decision)}
+            ${p.decision === 'Accepter' ? `<label class="f">Remarque <span class="opt">(obligatoire)</span></label><input class="inp" data-pf="remark" value="${esc(p.remark)}" placeholder="Ex. : rangé immédiatement, à consommer en priorité">` : ''}` : ''}
+          ${p.showPkg || p.pkgMax ? `<label class="f">Limite indiquée sur l'emballage <span class="opt">(si plus stricte, elle prévaut)</span></label>${tempInput('pkgMax', p.pkgMax, '')}`
+            : `<button type="button" class="btn small ghost" data-showpkg="${i}" style="margin-top:8px">Limite plus stricte sur l'emballage ?</button>`}
+          <label class="f">Quantité ${withBL ? '<span class="opt">(facultatif : elle figure sur le bon)</span>' : '<span class="opt">(obligatoire : pas de bon)</span>'}</label>
+          <input class="inp" data-pf="qty" value="${esc(p.qty)}" autocomplete="off" placeholder="Ex. : 3 cartons">
+          <label class="f">Traçabilité (lot)</label>
+          <div class="chips" data-trace="${i}">${['bon','lot','dlc','jour','photo'].filter(k => k !== 'bon' || blPhoto)
+            .map(k => `<button type="button" class="chip${p.trace === k ? ' on' : ''}" data-v="${k}">${TRACE_LABEL[k]}</button>`).join('')}</div>
+          ${p.trace === 'lot' ? `<input class="inp" data-pf="lot" value="${esc(p.lot)}" autocomplete="off" autocapitalize="characters" placeholder="N° de lot" style="margin-top:8px">` : ''}
+          ${p.trace === 'dlc' ? `<input class="inp" data-pf="dlc" value="${esc(p.dlc)}" autocomplete="off" placeholder="DLC (jj/mm/aaaa)" style="margin-top:8px">` : ''}
+          ${p.trace === 'jour' ? `<div class="small muted" style="margin-top:6px">Lot = date de livraison (${fmtDate(nowIso())}), automatique.</div>` : ''}
+          ${p.trace === 'bon' ? `<div class="small muted" style="margin-top:6px">Le lot est lisible sur la photo du bon de livraison.</div>` : ''}
+          ${p.trace === 'photo' ? (p.label ? `<div class="thumbs" style="margin-top:8px"><div class="thumb"><img src="${p.label}" alt=""><span class="lab">Étiquette</span><button class="x" data-pldel="${i}" aria-label="Supprimer">×</button></div></div>`
+                                         : `<button type="button" class="btn block" data-plshot="${i}" style="margin-top:8px">🏷 Photographier l'étiquette (lot / DLC)</button>`) : ''}
+        ` : ''}
+      </div>`; }).join('')}
+    <button type="button" class="btn block ghost" data-padd>＋ Ajouter un produit sensible</button>`;
+}
+function validateProducts(h){
+  if (!h.products.length) return 'Ajoutez au moins un produit sensible.';
+  for (const [i, p] of h.products.entries()){
+    const lab = ` (produit ${i + 1})`, e = evalLine(p);
+    if (!p.name.trim()) return 'Indiquez la désignation' + lab + '.';
+    if (!CAT[p.cat]) return 'Choisissez la famille' + lab + '.';
+    if (toNum(p.temp) === null) return 'Relevez la température' + lab + '.';
+    if (e.verdict === 'À cœur') return 'Mesure à cœur obligatoire' + lab + '.';
+    if (e.verdict === 'Toléré' && !p.decision) return 'Température tolérée : choisissez Accepter ou Refuser' + lab + '.';
+    if (e.verdict === 'Toléré' && p.decision === 'Accepter' && !p.remark.trim()) return 'Remarque obligatoire pour accepter un produit toléré' + lab + '.';
+    if (!hasBL() && !p.qty.trim()) return 'Sans bon de livraison, la quantité est obligatoire' + lab + '.';
+    if (!p.trace) return 'Traçabilité : indiquez le lot, la DLC, « Frais du jour » ou une photo d\'étiquette' + lab + '.';
+    if (p.trace === 'lot' && !p.lot.trim()) return 'Saisissez le n° de lot' + lab + '.';
+    if (p.trace === 'dlc' && !p.dlc.trim()) return 'Saisissez la DLC' + lab + '.';
+    if (p.trace === 'photo' && !p.label) return 'Photographiez l\'étiquette' + lab + '.';
+  }
+  return '';
+}
+
+// ---------- Étape « Contrôle étendu » (RFR 2.1.2) ----------
+function etenduStepHtml(h){
+  const ev = evalFood(h);
+  const pointRow = pt => {
+    const bad = h.nok.includes(pt.k);
+    return `<button type="button" class="pt${bad ? ' nok' : h.reviewed ? ' ok' : ''}" data-pt="${pt.k}">
+      <span class="pt-n">${pt.n}</span><span class="pt-l">${pt.y ? '⛔ ' : ''}${esc(pt.l)}${pt.y ? ' <span class="small">(refus imposé si pas OK)</span>' : ''}</span>
+      <span class="pt-s">${bad ? 'Pas OK' : h.reviewed ? 'OK' : '—'}</span></button>`;
+  };
+  const section = s => `<div class="pt-sec">${SECTIONS[s]}</div>` + POINTS.filter(p => p.s === s).map(pointRow).join('');
+  const needDecision = ev.issues.length || h.refusal !== 'Aucune' || h.showRefusal;
+  return `
+    <p class="hint">Les 30 points de la fiche RFR 2.1.2. « Pas OK » signale toujours un problème. Touchez « Tout conforme », puis seulement les exceptions.</p>
+    ${bigToggle('data-allok', h.reviewed, 'Tout conforme (sauf les points marqués « Pas OK »)')}
+    <div class="card" style="margin-top:12px;padding:10px">
+      ${['A','B','C','D'].map(section).join('')}
+      ${h.nok.includes('1') ? `<div class="rule"><b>Emballages primaires abîmés : quelle proportion ?</b>${chips('pack', ['< 5 %', '> 5 %'], h.pack === '<5' ? '< 5 %' : h.pack === '>5' ? '> 5 %' : '')}
+        <div class="small muted">&lt; 5 % : bloquer les produits concernés et avertir le fournisseur. &gt; 5 % : tout renvoyer.</div></div>` : ''}
+      ${h.nok.includes('doc') ? `<div class="rule"><b>Le fournisseur peut-il transmettre les données manquantes ?</b>${chips('docs', ['Oui, accepter', 'Non, bloquer'], h.docs === 'oui' ? 'Oui, accepter' : h.docs === 'non' ? 'Non, bloquer' : '')}
+        <div class="small muted">Non : bloquer les produits et les renvoyer à la prochaine livraison.</div></div>` : ''}
+      <div class="pt-sec">E. Températures (points 12 à 24)</div>
+      <div class="small" style="padding:4px 2px">${h.products.map(p => { const e = evalLine(p); return `${esc(p.name)} : <b>${esc(e.verdict || '—')}</b>${e.eff !== undefined ? ' (' + fmtT(e.eff) + ')' : ''}${e.verdict === 'Toléré' ? ' → ' + esc(p.decision === 'Accepter' ? 'accepté' : 'refusé') : ''}`; }).join('<br>')}</div>
+      <details ${h.nok.some(k => PT[k].s === 'F') || h.truckFresh || h.truckFrozen ? 'open' : ''}><summary class="pt-sec" style="cursor:pointer;min-height:44px">${SECTIONS.F} ▾</summary>
+        ${POINTS.filter(p => p.s === 'F').map(pointRow).join('')}
+        <div class="row" style="margin-top:8px">
+          <div style="flex:1 1 140px"><label class="f">27. T° cabine froid positif <span class="opt">(max ${fmtT(TRUCK_MAX_FRESH)})</span></label>${tempInput('truckFresh', h.truckFresh, '')}</div>
+          <div style="flex:1 1 140px"><label class="f">28. T° cabine surgelés <span class="opt">(max ${fmtT(TRUCK_MAX_FROZEN)})</span></label>${tempInput('truckFrozen', h.truckFrozen, '')}</div>
+        </div>
+        <p class="small muted">Point 26 (rangement en 15 min) : bouton « Rangé au frais » après l'enregistrement.</p>
+      </details>
+    </div>
+    ${needDecision ? `<div class="card" style="border-color:#F1B8B2"><h3>Décision</h3>
+      ${ev.issues.length ? redBox('⚠ ' + ev.issues.map(esc).join('<br>⚠ ')) : ''}
+      ${ev.notes.length ? `<div class="warnbox">${ev.notes.map(esc).join('<br>')}</div>` : ''}
+      <label class="f">Marchandise refusée ${ev.minRefusal !== 'Aucune' ? `<span class="opt">(minimum imposé : ${ev.minRefusal.toLowerCase()})</span>` : ''}</label>
+      ${chips('refusal', REFUSALS, h.refusal)}
+      ${h.refusal !== 'Aucune' ? `
+        <label class="f">Photo de la marchandise refusée <span class="opt">(obligatoire)</span></label>
+        ${h.refusalPhoto ? `<div class="thumbs" style="margin-top:0"><div class="thumb"><img src="${h.refusalPhoto}" alt=""><span class="lab">Refus</span><button class="x" data-refdel aria-label="Supprimer">×</button></div></div>`
+                         : `<button type="button" class="btn block" data-refshot>📷 Photographier la marchandise refusée</button>`}
+        <div style="margin-top:10px">${bigToggle('data-iso', h.isolated === 'Oui', 'Marchandise refusée identifiée et isolée, ou reprise par le livreur')}</div>
+        <div class="banner info" style="display:block;margin-top:10px">À faire : signaler la non-conformité au <b>service Achat</b> (fournisseur référencé) ou faire une <b>réclamation</b> au fournisseur (fournisseur local).</div>` : ''}
+      ${ev.blocked.length ? `<div class="banner warn" style="display:block">Produits bloqués : isoler, marquer « NE PAS UTILISER » et avertir le fournisseur.</div>` : ''}
+      <label class="f">Motif et action corrective ${ev.issues.length ? '<span class="opt">(obligatoire)</span>' : ''}</label>
+      <textarea class="inp" data-pf="action" placeholder="Ex. : jambon à 6,8 °C refusé et repris par le chauffeur ; Sligro prévenu par téléphone.">${esc(h.action)}</textarea>
+    </div>` : `<button type="button" class="btn small ghost" data-showref>Refuser de la marchandise</button>`}`;
+}
+function validateEtendu(h){
+  const ev = evalFood(h);
+  if (!h.reviewed && !h.nok.length) return 'Touchez « Tout conforme » ou marquez les points « Pas OK ».';
+  if (h.nok.includes('1') && !h.pack) return 'Emballages abîmés : indiquez si c\'est moins ou plus de 5 %.';
+  if (h.nok.includes('doc') && !h.docs) return 'Documents manquants : le fournisseur peut-il les transmettre ?';
+  const rank = { Aucune:0, Partielle:1, Totale:2 };
+  if (rank[h.refusal] < rank[ev.minRefusal]) return `Refus imposé : choisissez au moins « ${ev.minRefusal} ».`;
+  if (h.refusal !== 'Aucune' && !h.refusalPhoto) return 'Refus : la photo de la marchandise refusée est obligatoire.';
+  if (h.refusal !== 'Aucune' && h.isolated !== 'Oui') return 'Refus : confirmez que la marchandise est isolée ou reprise.';
+  if (ev.issues.length && !h.action.trim()) return 'Indiquez le motif et l\'action corrective.';
+  return '';
+}
+
+async function viewNew(){
+  if (!W) W = freshWizard();
+  const s = await getSettings();
+  const steps = wizardSteps();
+  const bar = `<div class="steps">${steps.map((k, i) => `<span class="${i <= steps.indexOf(W.step) ? 'on' : ''}"></span>`).join('')}</div>`;
+  const num = steps.indexOf(W.step);   // l'étape « Type » n'est pas numérotée
+  const H = W.haccp;
+
+  if (W.step === 'type'){
+    V.innerHTML = `${bar}<h2>Nouvelle livraison</h2><p class="hint">Que reçoit-on ?</p>
+      <div style="display:grid;gap:12px">
+        <button class="btn primary hero" data-food="Oui" style="flex-direction:column">🍞 Alimentaire<span class="small" style="font-weight:400">contrôle HACCP · 3 à 4 min</span></button>
+        <button class="btn hero" data-food="Non" style="flex-direction:column">📦 Non alimentaire<span class="small" style="font-weight:400">moins d'une minute</span></button>
+      </div>
+      <div class="nav-btns"><button class="btn ghost" data-cancel>${t('cancel')}</button><span></span></div>`;
+    $$('[data-food]').forEach(b => b.onclick = () => { W.food = b.dataset.food; goStep(1); });
+    $('[data-cancel]').onclick = () => { if (!wizardDirty() || confirm('Abandonner cette saisie ?')){ W = null; location.hash = '#/home'; } };
+    return;
+  }
+
+  if (W.step === 'photos'){
+    const has = l => W.photos.some(p => p.label === l);
+    const D = W.blDoc;
+    V.innerHTML = `${bar}<h2>${num}. Photos et bon</h2>
+      <p class="hint">${W.food === 'Oui' ? 'Les cartons, puis le bon de livraison (photo lisible ou PDF) : il sert de traçabilité.' : 'Le carton, puis le bon de livraison (photo ou PDF).'}</p>
+      <div class="shots">
+        <button class="btn ${has('Carton') ? 'done' : ''}" data-shot="Carton">📦 ${t('shot_box')} ${has('Carton') ? '✓' : ''}</button>
+        <button class="btn ${has('Bon de livraison') ? 'done' : ''}" data-shot="Bon de livraison">🧾 ${t('shot_bl')} ${has('Bon de livraison') ? '✓' : ''}</button>
+        <button class="btn ghost ${W.pdfs.length ? 'done' : ''}" data-pdf>📄 Bon de livraison PDF ${W.pdfs.length ? '✓' : '<span class="small muted" style="font-weight:400">(Sligro : lu automatiquement)</span>'}</button>
+        <button class="btn ghost" data-shot="Photo">＋ ${t('shot_other')}</button>
+      </div>
+      ${W.pdfs.length ? `<div class="card" style="margin-top:12px">
+        ${D ? `<div class="recap" style="margin:0 0 8px">${esc(D.supplier)} · ${D.numbers.map(n => 'BL ' + esc(n)).join(' + ')} · ${esc(D.dates.join(', '))}<br>
+          ${D.items.length} articles · ${sumDelivered(D.items)} colis${D.crates ? ` + ${D.crates} caisse(s) consignée(s)` : ''}${D.goods.length ? ' · ' + esc(D.goods.join(' + ')) + ' €' : ''}</div>
+          ${D.readOk ? '<div class="small proof-ok">✓ Lecture complète (total des colis vérifié)</div>' : redBox('⚠ Lecture incomplète : contrôlez aussi sur le PDF.')}` : ''}
+        <div id="pdfDup"></div>
+        ${W.pdfs.map((p, i) => `<div class="small" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px">
+          <span>📄 ${esc(p.name)} ${p.parsed ? '' : '<span class="muted">(joint au rapport, format non lu)</span>'}</span>
+          <button class="btn small ghost" data-pdfdel="${i}" style="min-height:40px">Retirer</button></div>`).join('')}
+      </div>` : ''}
+      <div class="thumbs">${W.photos.map((p, i) => `<div class="thumb"><img src="${p.data}" alt=""><span class="lab">${esc(p.label)}</span><button class="x" data-del="${i}" aria-label="Supprimer">×</button></div>`).join('')}</div>
+      <div class="nav-btns"><button class="btn ghost" data-back>← ${t('back')}</button><button class="btn primary" data-next>${t('next')} →</button></div>`;
+    $$('[data-shot]').forEach(b => b.onclick = async () => {
+      const data = await takePhoto(); if (!data) return;
+      W.photos.push({ label: b.dataset.shot, data }); render(true);
+    });
+    $('[data-pdf]').onclick = async () => {
+      const files = await pickPdfs(); if (!files.length) return;
+      toast('Lecture du bon…');
+      let res;
+      try { res = await readDeliveryPdfs(files); } catch(e){ return toast(e.message, true); }
+      let dupes = 0, unread = 0;
+      for (const r of res){
+        if (r.parsed && r.parsed.number && W.pdfs.some(p => p.parsed && p.parsed.number === r.parsed.number)){ dupes++; continue; }
+        if (!r.parsed) unread++;
+        W.pdfs.push(r);
+      }
+      rebuildBlDoc();
+      if (W.blDoc){
+        // Pré-remplissage : plus rien à recopier du bon
+        const sup = s.suppliers.find(x => x.toLowerCase() === W.blDoc.supplier.toLowerCase());
+        if (sup){ W.supplier = sup; } else { W.supplier = 'Autre'; W.supplierOther = W.blDoc.supplier; }
+        W.bl = W.blDoc.numbers.join(' + ');
+        W.cartons = Math.max(1, sumDelivered(W.blDoc.items));
+        H.products = [];   // les lignes produits seront reconstruites depuis le bon
+      }
+      const r0 = res.find(r => r.error);
+      toast(r0 ? r0.error : dupes ? `${dupes} bon(s) en double ignoré(s).` : unread ? 'PDF joint au rapport (format non reconnu : contrôle à faire à la main).' : 'Bon lu ✓', !!(r0 || dupes));
+      render(true);
+    };
+    $$('[data-pdfdel]').forEach(b => b.onclick = () => { W.pdfs.splice(+b.dataset.pdfdel, 1); rebuildBlDoc(); if (!W.blDoc){ W.bl = ''; } render(true); });
+    $$('[data-del]').forEach(b => b.onclick = () => { W.photos.splice(+b.dataset.del, 1); render(true); });
+    $('[data-back]').onclick = () => goStep(-1);
+    $('[data-next]').onclick = () => { if (!W.photos.length && !W.pdfs.length) return toast('Prenez une photo ou ajoutez le bon PDF.', true); goStep(1); };
+    // Bon déjà enregistré ? (ex. PDF téléchargé deux fois)
+    if (D && D.numbers.length){
+      const all = await Store.all('deliveries');
+      const hits = all.filter(d => D.numbers.some(n => norm(d.blNumber).includes(norm(n))));
+      if (hits.length) $('#pdfDup').innerHTML = redBox('⚠ Ce bon est déjà enregistré : ' + hits.map(h => `${esc(h.id)} du ${fmtDate(h.receivedAt)}`).join(', ') + '. Vérifiez qu\'il ne s\'agit pas d\'un doublon.');
+    }
+    return;
+  }
+
+  if (W.step === 'bon'){
+    const D = W.blDoc;
+    const draw = () => {
+      const diff = D.items.filter(i => i.received !== i.delivered).length;
+      V.innerHTML = `${bar}<h2>${num}. Contrôle du bon</h2>
+        <p class="hint">Comptez et comparez au bon. Tout est là : un seul bouton en bas. Sinon, corrigez la quantité reçue avec − / +.</p>
+        ${D.readOk ? '' : redBox('⚠ Lecture incomplète du PDF : comparez aussi avec le bon.')}
+        <div class="recap">${D.numbers.map(n => 'BL ' + esc(n)).join(' + ')} · ${D.items.length} articles · ${sumDelivered(D.items)} colis
+          ${D.crates ? `<br>♻ ${D.crates} caisse(s) Sligro consignée(s) : à rendre au chauffeur` : ''}</div>
+        <div class="items">${D.items.map((it, i) => `${i === 0 || D.items[i - 1].zone !== it.zone ? `<div style="font-weight:800;margin:10px 0 2px">${ZONE_LABEL[it.zone]}</div>` : ''}<div class="bl-line${it.received < it.delivered ? ' miss' : it.received > it.delivered ? ' extra' : ''}">
+          <div><div style="font-weight:700">${esc(it.desc)}</div>
+            <div class="small muted">art. ${esc(it.art)}${it.cat ? ' · ' + esc(CAT[it.cat].short) : ''}${it.ordered !== it.delivered ? ` · <span style="color:var(--bad)">commandé ${it.ordered}, livré ${it.delivered} (rupture fournisseur)</span>` : ''}</div></div>
+          <div class="qty"><button type="button" data-q="-1" data-i="${i}" aria-label="Moins">−</button><output>${it.received}<span class="small muted">/${it.delivered}</span></output><button type="button" data-q="1" data-i="${i}" aria-label="Plus">+</button></div>
+        </div>`).join('')}</div>
+        <div class="nav-btns" style="position:sticky;bottom:72px;background:var(--bg);padding:8px 0"><button class="btn ghost" data-back>← ${t('back')}</button>
+          <button class="btn ${diff ? 'danger' : 'ok'}" data-next>${diff ? `Valider avec ${diff} écart(s) →` : '✓ Tout est reçu →'}</button></div>`;
+      $$('[data-q]').forEach(b => b.onclick = () => {
+        const it = D.items[+b.dataset.i]; it.received = Math.max(0, it.received + +b.dataset.q);
+        const y = window.scrollY; draw(); window.scrollTo(0, y);
+      });
+      $('[data-back]').onclick = () => goStep(-1);
+      $('[data-next]').onclick = () => {
+        const auto = blAutoComment(D);
+        // L'état et le commentaire se remplissent seuls (modifiables à l'étape suivante)
+        if (auto){ if (W.state !== 'Abîmé') W.state = 'Manquant'; }
+        else if (!W.state || (W.state === 'Manquant' && W.comment === W.autoComment)) W.state = 'Conforme';
+        if (!W.comment.trim() || W.comment === W.autoComment) W.comment = auto;
+        W.autoComment = auto;
+        goStep(1);
+      };
+    };
+    draw();
+    return;
+  }
+
+  if (W.step === 'infos'){
+    const sup = s.suppliers.concat(['Autre']);
+    V.innerHTML = `${bar}<h2>${num}. Informations</h2>
+      <label class="f">${t('supplier')}</label>${chips('sup', sup, W.supplier)}
+      <div id="supOther" ${W.supplier === 'Autre' ? '' : 'hidden'}><label class="f">${t('supplier_other')}</label><input class="inp" id="supOtherIn" value="${esc(W.supplierOther)}" autocomplete="off"></div>
+      <label class="f">${t('bl')} <span class="opt">${W.food === 'Oui' ? '' : t('optional')}</span></label>
+      <input class="inp" id="bl" value="${esc(W.bl)}" autocomplete="off" autocapitalize="characters">
+      <div id="dup"></div>
+      <label class="f">${t('cartons')}</label>
+      <div class="stepper"><button type="button" data-c="-1">−</button><output id="cart">${W.cartons}</output><button type="button" data-c="1">+</button></div>
+      <label class="f">${t('state')} <span class="opt">(quantités et cartons)</span></label>
+      <div class="states">${STATES.map(x => `<button type="button" class="state s-${x}${W.state === x ? ' on' : ''}" data-state="${x}">${x}</button>`).join('')}</div>
+      <label class="f">${t('comment')} <span class="opt" id="cmtReq"></span></label>
+      <textarea class="inp" id="cmt">${esc(W.comment)}</textarea>
+      <div class="nav-btns"><button class="btn ghost" data-back>← ${t('back')}</button><button class="btn primary" data-next>${t('next')} →</button></div>`;
+    const updCmt = () => { $('#cmtReq').textContent = W.state && W.state !== 'Conforme' ? t('comment_req') : t('optional'); };
+    const checkDup = async () => {
+      const box = $('#dup'); box.innerHTML = '';
+      const supName = W.supplier === 'Autre' ? W.supplierOther : W.supplier;
+      if (!supName || !norm(W.bl)) return;
+      const hit = (await Store.all('deliveries')).find(d => norm(d.blNumber) === norm(W.bl) && d.supplier.trim().toLowerCase() === supName.trim().toLowerCase());
+      if (hit) box.innerHTML = `<div class="warnbox">⚠ ${esc(t('dup', W.bl, supName, hit.id, fmtDate(hit.receivedAt)))}</div>`;
+    };
+    bindChips(V, 'sup', v => { W.supplier = v; $('#supOther').hidden = v !== 'Autre'; if (v === 'Autre') $('#supOtherIn').focus(); checkDup(); });
+    $('#supOtherIn').oninput = e => { W.supplierOther = e.target.value; };
+    $('#supOtherIn').onchange = checkDup;
+    $$('[data-c]').forEach(b => b.onclick = () => { W.cartons = Math.max(1, Math.min(999, W.cartons + +b.dataset.c)); $('#cart').textContent = W.cartons; });
+    $('#bl').oninput = e => { W.bl = e.target.value; };
+    $('#bl').onchange = checkDup;
+    $$('[data-state]').forEach(b => b.onclick = () => { W.state = b.dataset.state; $$('[data-state]').forEach(x => x.classList.toggle('on', x === b)); updCmt(); });
+    $('#cmt').oninput = e => { W.comment = e.target.value; };
+    $('[data-back]').onclick = () => goStep(-1);
+    $('[data-next]').onclick = () => {
+      if (!W.supplier || (W.supplier === 'Autre' && !W.supplierOther.trim())) return toast(t('err_supplier'), true);
+      if (W.food === 'Oui' && !W.bl.trim() && hasBL()) return toast('Indiquez le n° du bon de livraison (registre RFR 2.1.1).', true);
+      if (!W.state) return toast(t('err_state'), true);
+      if (W.state !== 'Conforme' && !W.comment.trim()) return toast(t('err_comment'), true);
+      goStep(1);
+    };
+    updCmt(); checkDup();
+    return;
+  }
+
+  if (W.step === 'produits'){
+    // Lignes pré-remplies depuis le bon PDF (produits frais et surgelés), sinon une ligne vide
+    if (!H.products.length){
+      const per = W.blDoc ? [...new Map(perishables(W.blDoc.items).map(i => [i.desc, i])).values()] : [];
+      H.products = per.length
+        ? per.map(i => Object.assign(newProduct(), { name: i.desc, cat: i.cat, qty: String(i.delivered), temp: CAT[i.cat] && CAT[i.cat].max < 0 ? '-' : '' }))
+        : [newProduct()];
+    }
+    V.innerHTML = `${bar}<h2>${num}. Températures</h2><p class="hint">Une ligne par produit sensible (frais ou surgelé). Évaluation automatique.</p><div id="px"></div>
+      <div class="nav-btns"><button class="btn ghost" data-back>← ${t('back')}</button><button class="btn primary" data-next>${t('next')} →</button></div>`;
+    const sync = () => $$('#px .prod').forEach(el => {
+      const p = H.products[+el.dataset.i]; if (!p) return;
+      $$('[data-pf]', el).forEach(inp => { if (inp.dataset.pf !== 'cat') p[inp.dataset.pf] = inp.value; });
+    });
+    // Chaque champ enregistre sa valeur à la frappe : le redessin ne relit donc pas l'écran
+    // (sinon, après suppression d'une ligne, les valeurs se décaleraient d'un produit à l'autre)
+    const draw = () => {
+      const box = $('#px'); box.innerHTML = productsStepHtml(H);
+      $$('.prod', box).forEach(el => {
+        const i = +el.dataset.i, p = H.products[i];
+        $$('[data-pf]', el).forEach(inp => {
+          const f = inp.dataset.pf;
+          if (f === 'cat') inp.onchange = () => { p.cat = inp.value; if (CAT[p.cat] && CAT[p.cat].max < 0 && !p.temp) p.temp = '-'; draw(); };
+          else if (['temp', 'core', 'pkgMax'].includes(f)) { inp.oninput = () => { p[f] = inp.value; const v = $('[data-verdict]', el); if (v) v.innerHTML = verdictHtml(p); }; inp.onchange = () => { p[f] = inp.value; draw(); }; }
+          else inp.oninput = () => { p[f] = inp.value; };
+        });
+        $$('[data-sign]', el).forEach(b => b.onclick = () => { const f = b.dataset.sign; p[f] = flipSign(p[f]); draw(); const n = $(`.prod[data-i="${i}"] [data-pf="${f}"]`); if (n){ n.focus(); n.setSelectionRange(n.value.length, n.value.length); } });
+        bindChips(el, 'dec' + i, v => { sync(); p.decision = v; draw(); });
+        const pc = $(`[data-pcat="${i}"]`, el);
+        if (pc) pc.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; sync();
+          if (b.dataset.v === '__more'){ p.more = true; if (QUICK_CATS.includes(p.cat)) p.cat = ''; } else { p.cat = b.dataset.v; p.more = false; }
+          if (CAT[p.cat] && CAT[p.cat].max < 0 && !p.temp) p.temp = '-';
+          draw(); };
+        const tr = $(`[data-trace="${i}"]`, el);
+        if (tr) tr.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; sync(); p.trace = b.dataset.v; draw(); };
+      });
+      $$('[data-showpkg]', box).forEach(b => b.onclick = () => { sync(); H.products[+b.dataset.showpkg].showPkg = true; draw(); });
+      $$('[data-plshot]', box).forEach(b => b.onclick = async () => { sync(); const d = await takePhoto(); if (d){ H.products[+b.dataset.plshot].label = d; draw(); } });
+      $$('[data-pldel]', box).forEach(b => b.onclick = () => { sync(); H.products[+b.dataset.pldel].label = null; draw(); });
+      $$('[data-prm]', box).forEach(b => b.onclick = () => { sync(); H.products.splice(+b.dataset.prm, 1); draw(); });
+      $('[data-padd]', box).onclick = () => { sync(); H.products.push(newProduct()); draw(); };
+    };
+    draw();
+    $('[data-back]').onclick = () => { sync(); goStep(-1); };
+    $('[data-next]').onclick = () => { sync(); const err = validateProducts(H); if (err){ draw(); return toast(err, true); } goStep(1); };
+    return;
+  }
+
+  if (W.step === 'etendu'){
+    V.innerHTML = `${bar}<h2>${num}. Contrôle étendu</h2><div id="ex"></div>
+      <div class="nav-btns"><button class="btn ghost" data-back>← ${t('back')}</button><button class="btn primary" data-next>${t('next')} →</button></div>`;
+    const sync = () => {
+      $$('#ex [data-pf]').forEach(inp => { H[inp.dataset.pf] = inp.value; });
+    };
+    const draw = () => {
+      const box = $('#ex'); box.innerHTML = etenduStepHtml(H);
+      const on = (sel, fn) => { const el = $(sel, box); if (el) el.onclick = fn; };
+      $$('[data-pf]', box).forEach(inp => inp.oninput = () => { H[inp.dataset.pf] = inp.value; });
+      on('[data-allok]', () => { sync(); H.reviewed = !H.reviewed; draw(); });
+      $$('[data-pt]', box).forEach(b => b.onclick = () => {
+        sync(); const k = b.dataset.pt;
+        H.nok = H.nok.includes(k) ? H.nok.filter(x => x !== k) : H.nok.concat(k);
+        H.reviewed = true; draw();
+      });
+      bindChips(box, 'pack', v => { sync(); H.pack = v === '< 5 %' ? '<5' : '>5'; draw(); });
+      bindChips(box, 'docs', v => { sync(); H.docs = v.startsWith('Oui') ? 'oui' : 'non'; draw(); });
+      bindChips(box, 'refusal', v => { sync(); H.refusal = v; draw(); });
+      on('[data-showref]', () => { sync(); H.showRefusal = true; draw(); });
+      on('[data-iso]', () => { sync(); H.isolated = H.isolated === 'Oui' ? '' : 'Oui'; draw(); });
+      on('[data-refshot]', async () => { sync(); const d = await takePhoto(); if (d){ H.refusalPhoto = d; draw(); } });
+      on('[data-refdel]', () => { sync(); H.refusalPhoto = null; draw(); });
+      $$('[data-sign]', box).forEach(b => b.onclick = () => { H[b.dataset.sign] = flipSign(H[b.dataset.sign]); draw(); });
+      $$('[data-pf="truckFresh"], [data-pf="truckFrozen"]', box).forEach(inp => inp.onchange = () => draw());
+    };
+    draw();
+    $('[data-back]').onclick = () => { sync(); goStep(-1); };
+    $('[data-next]').onclick = () => { sync(); const err = validateEtendu(H); if (err){ draw(); return toast(err, true); } goStep(1); };
+    return;
+  }
+
+  // Dernière étape : nom et signature
+  const supName = W.supplier === 'Autre' ? W.supplierOther.trim() : W.supplier;
+  const hc = W.food === 'Oui' ? buildHaccp(W, s, nowIso()) : null;
+  V.innerHTML = `${bar}<h2>${num}. ${t('step3').replace(/^\d+\.\s*/, '')}</h2>
+    <div class="recap">${W.food === 'Oui' ? '🍞 Alimentaire' : '📦 Non alimentaire'} · ${esc(supName)} · ${W.cartons} colis · ${esc(W.state)} · ${W.photos.length} photo(s)${W.pdfs.length ? ' + bon PDF' : ''}${W.bl ? ' · BL ' + esc(W.bl) : ''}
+      ${hc ? `<br>HACCP : ${hc.ok ? 'conforme ✓' : '⚠ ' + esc(hc.issues.join(' ; '))}<br>${hc.lines.map(l => `${esc(l.name)} ${fmtT(l.eff)} : ${esc(l.verdict)}${l.verdict === 'Toléré' ? ' (' + esc(l.decision.toLowerCase()) + ')' : ''}`).join(' · ')}
+        ${hc.refusal === 'Totale' ? '<br>Statut : Refusé / retourné (refus total)' : ''}` : ''}</div>
+    <label class="f">${t('receptionist')}</label>
+    ${s.receptionists.length ? chips('rec', s.receptionists, W.receptionist) : `<div class="banner info"><span>${t('no_receptionists')}</span><a class="btn small" href="#/settings">${t('go_settings')}</a></div>`}
+    <label class="f">${t('signature')}</label>${signatureBlock()}
+    <div class="clock" id="clock"></div>
+    <div class="nav-btns"><button class="btn ghost" data-back>← ${t('back')}</button><button class="btn ok" data-save>✓ ${t('save')}</button></div>`;
+  const tick = () => { const c = $('#clock'); if (c) c.textContent = t('time_auto', fmt(nowIso())); else clearInterval(tick._i); };
+  tick(); clearInterval(tick._i); tick._i = setInterval(tick, 15000);
+  bindChips(V, 'rec', v => { W.receptionist = v; });
+  const sig = wireSignature(V);
+  $('[data-back]').onclick = () => goStep(-1);
+  $('[data-save]').onclick = async (e) => {
+    if (!W.receptionist) return toast(t('err_name'), true);
+    if (sig.isEmpty()) return toast(t('err_sig'), true);
+    e.target.disabled = true;
+    try {
+      W.signature = sig.toPng();
+      const d = await createDelivery({ ...W, supplier: supName });
+      W = null;
+      toast(isFood(d) && d.status !== STATUS.RETOURNE ? `${d.id} enregistré. Rangez au frais et appuyez « Rangé au frais » (15 min max).` : t('saved', d.id));
+      location.hash = '#/fiche/' + encodeURIComponent(d.id);
+    } catch(err){ e.target.disabled = false; toast('Enregistrement impossible : ' + err.message, true); }
+  };
+}
+
+/* ============================================================
+   Registre (liste)
+   ============================================================ */
+let listState = { q:'', status:'__active' };
+async function viewList(){
+  if (route.param){ listState.status = route.param; route.param = null; history.replaceState(null, '', '#/list'); }
+  const opts = [['__active', t('all_active')], ['__all', t('all')]].concat(Object.values(STATUS).map(s => [s, s]));
+  V.innerHTML = `<h2>Registre des livraisons</h2>
+    <a class="btn block ghost" href="#/rfr" style="margin-bottom:12px">🖨 Registre HACCP imprimable (RFR 2.1.1, par mois)</a>
+    <div class="search">
+      <input class="inp" id="q" type="search" placeholder="${t('search_ph')}" value="${esc(listState.q)}">
+      <select class="inp" id="st">${opts.map(([v, l]) => `<option value="${esc(v)}"${v === listState.status ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>
+    </div>
+    <div class="items" id="items"></div>`;
+  const all = (await Store.all('deliveries')).sort((a, b) => b.receivedAt.localeCompare(a.receivedAt));
+  const draw = () => {
+    const q = listState.q.trim().toLowerCase();
+    const rows = all.filter(d => {
+      if (listState.status === '__active' && d.status === STATUS.ARCHIVE) return false;
+      if (!listState.status.startsWith('__') && d.status !== listState.status) return false;
+      if (!q) return true;
+      const hay = [d.id, d.supplier, d.blNumber, d.comment, d.receptionist, d.state,
+                   isFood(d) ? 'haccp alimentaire ' + d.haccp.lines.map(l => l.name + ' ' + l.lot).join(' ') + ' ' + d.haccp.issues.join(' ') : 'non alimentaire',
+                   d.handover && d.handover.service, d.handover && d.handover.recipient].join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+    $('#items').innerHTML = rows.length ? rows.map(d => {
+      const p = proofOf(d);
+      return `<a class="item" href="#/fiche/${encodeURIComponent(d.id)}">
+        <span class="t">${isFood(d) ? '🍞' : '📦'} ${esc(d.id)} · ${esc(d.supplier)} ${d.demo ? '<span class="badge demo">DÉMO</span>' : ''}</span>${badge(d.status)}
+        <span class="s">${fmt(d.receivedAt)} · ${d.cartons} colis${d.blNumber ? ' · BL ' + esc(d.blNumber) : ''} · ${esc(d.state)}${isFood(d) ? (d.haccp.ok ? ' · HACCP conforme' : ' · <b style="color:var(--bad)">HACCP non conforme</b>') + (d.haccp.storedAt || d.status === STATUS.RETOURNE ? '' : ' · <b>à ranger au frais</b>') : ''}</span>
+        <span class="s ${p.ok ? 'proof-ok' : 'proof-wait'}">${p.ok ? '✓' : '⏳'}</span></a>`;
+    }).join('') : `<div class="empty">Aucune livraison ne correspond.</div>`;
+  };
+  $('#q').oninput = e => { listState.q = e.target.value; draw(); };
+  $('#st').onchange = e => { listState.status = e.target.value; draw(); };
+  draw();
+}
+
+/* ============================================================
+   Registre HACCP imprimable : vue mensuelle au format Accor RFR 2.1.1
+   ============================================================ */
+const MONTHS_FR = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const ymOf = iso => { const p = fmtDate(iso).split('/'); return `${p[2]}-${p[1]}`; };
+async function viewRfr(){
+  const food = (await Store.all('deliveries')).filter(isFood).sort((a, b) => a.receivedAt.localeCompare(b.receivedAt));
+  const months = [...new Set(food.map(d => ymOf(d.receivedAt)))].sort().reverse();
+  const ym = route.param || months[0] || ymOf(nowIso());
+  const [y, m] = ym.split('-');
+  const rows = food.filter(d => ymOf(d.receivedAt) === ym);
+  const etenduRemark = h => {
+    const parts = [h.nok.length ? 'Pas OK : ' + h.nok.map(x => x.n).join(', ') : 'RAS'];
+    if (h.refusal !== 'Aucune') parts.push('refus ' + (h.refusal === 'Totale' ? 'total' : 'partiel'));
+    if (h.blocked.length) parts.push('produits bloqués');
+    if (h.storedDelay !== null) parts.push(`rangé en ${h.storedDelay} min`);
+    return parts.join(' · ');
+  };
+  V.innerHTML = `
+    <div class="noprint">
+      <h2>Registre HACCP imprimable</h2>
+      <div class="row" style="align-items:center">
+        <select class="inp" id="ym" style="flex:1 1 180px">${(months.length ? months : [ym]).map(x => { const [a, b] = x.split('-'); return `<option value="${x}"${x === ym ? ' selected' : ''}>${MONTHS_FR[+b - 1]} ${a}</option>`; }).join('')}</select>
+        <button class="btn primary" data-print>🖨 Imprimer</button>
+      </div>
+      <p class="small muted">Une ligne par produit mesuré. Sur le PC, le même registre est tenu dans le Google Sheet « Registre HACCP ».</p>
+    </div>
+    <div class="rfr">
+      <div class="rfr-head"><div><b>Manuel HACCP – CCP1</b><br>RFR 2.1.1 : formulaire d'enregistrement<br>Réception des marchandises</div>
+        <div style="text-align:right"><b>Adagio Access Brussels Delta</b><br>Mois : ${MONTHS_FR[+m - 1]} ${y}</div></div>
+      <table class="rfr-t"><thead><tr><th>Date</th><th>Bon°</th><th>Fournisseur</th><th>Produit</th><th>Lot n°</th><th>Temp</th><th>Contrôle étendu effectué ?</th><th>Remarque contrôle étendu</th><th>Initiales</th></tr></thead>
+      <tbody>${rows.length ? rows.map(d => d.haccp.lines.map((l, i) => `<tr${d.demo ? ' class="demo-row"' : ''}>
+        <td>${fmtDate(d.receivedAt)}</td><td>${esc(d.blNumber || '—')}</td><td>${esc(d.supplier)}</td>
+        <td>${esc(l.name)}${l.qty ? ` (${esc(l.qty)})` : ''}</td><td>${esc(l.lot)}</td>
+        <td>${l.needCore ? `${fmtT(l.eff)} à cœur` : fmtT(l.eff)}</td>
+        <td>☑ Oui</td>
+        <td>${esc(l.verdict)}${l.verdict === 'Toléré' ? ' – ' + esc(l.decision.toLowerCase()) + (l.remark ? ' : ' + esc(l.remark) : '') : l.verdict === 'Refus' ? ' – refusé' : ''}${i === 0 ? '<br><span class="small">' + esc(etenduRemark(d.haccp)) + '</span>' : ''}</td>
+        <td>${esc(initials(d.receptionist))}</td></tr>`).join('')).join('')
+        : '<tr><td colspan="9" style="text-align:center;padding:20px">Aucune livraison alimentaire ce mois-ci.</td></tr>'}</tbody></table>
+      <p class="small">Les numéros de lots sont mentionnés sur le bon de livraison. Si aucun bon de livraison n'est présent, la colonne « Lot n° » est complétée.
+        Thermomètre : ${esc([...new Set(rows.map(d => d.haccp.thermo && d.haccp.thermo.id).filter(Boolean))].join(', ') || '—')}.</p>
+    </div>`;
+  $('#ym').onchange = e => { location.hash = '#/rfr/' + e.target.value; };
+  $('[data-print]').onclick = () => window.print();
+}
+
+/* ============================================================
+   Fiche livraison
+   ============================================================ */
+function haccpCardHtml(d){
+  const h = d.haccp;
+  const store = h.storedAt ? `${fmt(h.storedAt)} par ${esc(h.storedBy)} · ${h.storedDelay} min après la réception${h.storedDelay > STORE_LIMIT_MIN ? ' <b style="color:var(--bad)">(plus de 15 min)</b>' : ''}${h.storedRemark ? ' · ' + esc(h.storedRemark) : ''}`
+    : d.status === STATUS.RETOURNE ? 'Sans objet (refus total)' : '<b style="color:var(--bad)">Pas encore rangé</b>';
+  return `<div class="card"><h3>Contrôle HACCP ${h.ok ? '<span class="badge st-remis">Conforme</span>' : '<span class="badge st-probleme">Non conforme</span>'}</h3>
+    <table class="lines-t"><thead><tr><th>Produit</th><th>T°</th><th>Verdict</th><th>Lot</th></tr></thead><tbody>
+    ${h.lines.map(l => `<tr><td><b>${esc(l.name)}</b>${l.qty ? ' (' + esc(l.qty) + ')' : ''}<br><span class="small muted">${esc(l.catLabel)} · norme ${esc(l.norm)}, refus au-delà de ${fmtT(l.max)}${l.pkgMax !== null ? ' (limite emballage)' : ''}</span></td>
+      <td>${fmtT(l.eff)}${l.needCore ? `<br><span class="small muted">à cœur (surface ${fmtT(l.temp)})</span>` : ''}</td>
+      <td><span class="verdict ${VERDICT_CLASS[l.verdict]}">${esc(l.verdict)}</span>${l.verdict === 'Toléré' ? `<br><span class="small">${esc(l.decision)}${l.remark ? ' : ' + esc(l.remark) : ''}</span>` : ''}</td>
+      <td class="small">${esc(l.lot)}</td></tr>`).join('')}</tbody></table>
+    <dl class="kv" style="margin-top:12px">
+      <dt>Contrôle étendu</dt><dd>${h.nok.length ? h.nok.map(x => `${x.y ? '⛔ ' : ''}${x.n}. ${esc(x.l)} : pas OK`).join('<br>') : 'Tout conforme (30 points)'}</dd>
+      ${h.pack ? `<dt>Emballages abîmés</dt><dd>${h.pack === '>5' ? 'Plus de 5 % : tout renvoyé' : 'Moins de 5 % : produits bloqués'}</dd>` : ''}
+      ${h.docs ? `<dt>Documents / lots</dt><dd>${h.docs === 'oui' ? 'Transmis par le fournisseur' : 'Manquants : produits bloqués'}</dd>` : ''}
+      <dt>Camion</dt><dd>${h.truckFresh !== null || h.truckFrozen !== null ? `froid positif ${fmtT(h.truckFresh)} · surgelés ${fmtT(h.truckFrozen)}` : 'Non relevé'}</dd>
+      <dt>Marchandise refusée</dt><dd>${esc(h.refusal)}${h.isolated === 'Oui' ? ' (isolée ou reprise)' : ''}</dd>
+      ${h.blocked.length ? `<dt>Bloqué</dt><dd>${h.blocked.map(esc).join('<br>')}</dd>` : ''}
+      ${h.issues.length ? `<dt>Écarts</dt><dd style="color:var(--bad)">${h.issues.map(esc).join('<br>')}</dd>` : ''}
+      ${h.notes.length ? `<dt>Remarques</dt><dd>${h.notes.map(esc).join('<br>')}</dd>` : ''}
+      ${h.action ? `<dt>Motif / action</dt><dd>${esc(h.action)}</dd>` : ''}
+      <dt>Rangé au frais</dt><dd>${store}</dd>
+      <dt>Thermomètre</dt><dd>${esc(h.thermo && h.thermo.id || '—')}${h.thermo && h.thermo.calib ? ' · étalonné le ' + fmtYmd(h.thermo.calib) : ''}</dd>
+    </dl></div>`;
+}
+async function viewFiche(){
+  const d = await Store.get('deliveries', route.param || '');
+  if (!d){ V.innerHTML = `<div class="empty">Livraison introuvable.</div><a class="btn block" href="#/list">Retour au registre</a>`; return; }
+  const p = proofOf(d);
+  const can = {
+    rangement: isFood(d) && !d.haccp.storedAt && d.status !== STATUS.RETOURNE && d.status !== STATUS.ARCHIVE,
+    remise: [STATUS.ATTENTE, STATUS.PROBLEME].includes(d.status),
+    probleme: d.status === STATUS.ATTENTE,
+    retour: [STATUS.ATTENTE, STATUS.PROBLEME].includes(d.status),
+    archive: [STATUS.REMIS, STATUS.RETOURNE].includes(d.status),
+  };
+  const photos = d.photos || [];
+  V.innerHTML = `${await bannersHtml({ noStore: true })}
+    <div class="fhead"><div><div class="id">${isFood(d) ? '🍞' : '📦'} ${esc(d.id)} ${d.demo ? '<span class="badge demo">DÉMO</span>' : ''}</div>
+      <div class="muted">${esc(d.supplier)} · reçu le ${fmt(d.receivedAt)} · ${isFood(d) ? 'alimentaire' : 'non alimentaire'}</div></div>${badge(d.status)}</div>
+    <p class="${p.ok ? 'proof-ok' : 'proof-wait'}">${esc(p.label)}</p>
+    ${can.rangement ? (() => { const min = Math.round((Date.now() - Date.parse(d.receivedAt)) / 60000);
+      return `<button class="btn ${min > STORE_LIMIT_MIN ? 'danger' : 'ok'} block" data-act="rangement" style="min-height:72px;font-size:20px;margin-bottom:12px">❄ Rangé au frais <span class="small" style="font-weight:400">(reçu il y a ${min} min)</span></button>`; })() : ''}
+    <div class="row" style="margin-bottom:14px">
+      ${can.remise ? `<button class="btn primary" data-act="remise">${t('handover')}</button>` : ''}
+      ${can.probleme ? `<button class="btn danger" data-act="probleme">${t('problem')}</button>` : ''}
+      ${can.retour ? `<button class="btn ghost" data-act="retour">${t('returned')}</button>` : ''}
+      ${can.archive ? `<button class="btn ghost" data-act="archive">${t('archive')}</button>` : ''}
+    </div>
+    ${isFood(d) ? haccpCardHtml(d) : ''}
+    <div class="card"><h3>Photos (${photos.length})</h3>
+      <div class="gallery">${photos.map((ph, i) => `<button data-view="${i}"><img src="${ph.data}" alt="${esc(ph.label)}"><span class="thumb"><span class="lab">${esc(ph.label)}</span></span></button>`).join('')}</div></div>
+    <div class="card"><h3>Réception</h3><dl class="kv">
+      <dt>Fournisseur</dt><dd>${esc(d.supplier)}</dd>
+      <dt>Colis</dt><dd>${d.cartons}</dd>
+      <dt>N° de bon</dt><dd>${esc(d.blNumber || '—')}</dd>
+      <dt>État</dt><dd>${esc(d.state)}</dd>
+      <dt>Commentaire</dt><dd>${esc(d.comment || '—')}</dd>
+      <dt>Réceptionniste</dt><dd>${esc(d.receptionist)}</dd>
+      <dt>Date et heure</dt><dd>${fmt(d.receivedAt)}</dd>
+    </dl>${d.signature ? `<img class="sigimg" src="${d.signature}" alt="Signature">` : ''}</div>
+    ${d.blCheck ? (c => `<div class="card"><h3>Contrôle du bon ${c.allOk ? '<span class="badge st-remis">Tout reçu</span>' : '<span class="badge st-probleme">Écarts</span>'}</h3><dl class="kv">
+      <dt>Bon(s)</dt><dd>${esc(c.supplier)} · ${c.numbers.map(esc).join(' + ')}${c.dates.length ? ' du ' + esc(c.dates.join(', ')) : ''}</dd>
+      ${c.orders.length ? `<dt>Commande</dt><dd>${c.orders.map(esc).join(' + ')}</dd>` : ''}
+      <dt>Contenu</dt><dd>${c.articles} articles · ${c.colis} colis${c.crates ? ` · ${c.crates} caisse(s) consignée(s)` : ''}${c.goods.length ? ' · ' + esc(c.goods.join(' + ')) + ' €' : ''}</dd>
+      ${c.missing.length ? `<dt>Manquants</dt><dd style="color:var(--bad)">${c.missing.map(m => `${m.qty}× ${esc(m.desc)}`).join('<br>')}</dd>` : ''}
+      ${c.extra.length ? `<dt>En trop</dt><dd>${c.extra.map(m => `${m.qty}× ${esc(m.desc)}`).join('<br>')}</dd>` : ''}
+      ${c.shortages.length ? `<dt>Ruptures fournisseur</dt><dd>${c.shortages.map(m => `${esc(m.desc)} (commandé ${m.ordered}, livré ${m.delivered})`).join('<br>')}</dd>` : ''}
+    </dl>${(d.pdfs || []).map((p, i) => `<button class="btn small ghost" data-openpdf="${i}" style="margin-top:10px">📄 Ouvrir ${esc(p.name)}</button>`).join(' ')}</div>`)(d.blCheck) : ''}
+    ${d.handover ? `<div class="card"><h3>Remise au service</h3><dl class="kv">
+      <dt>Service</dt><dd>${esc(d.handover.service)}</dd>
+      <dt>Remis à</dt><dd>${esc(d.handover.recipient)}</dd>
+      <dt>Remis par</dt><dd>${esc(d.handover.by)}</dd>
+      <dt>Date et heure</dt><dd>${fmt(d.handover.at)}</dd>
+    </dl>${d.handover.signature ? `<img class="sigimg" src="${d.handover.signature}" alt="Signature">` : ''}</div>` : ''}
+    <div class="card"><h3>Historique</h3><ul class="hist">${d.history.map(h => `<li>
+      <div><b>${esc(KIND_LABEL[h.kind] || h.kind)}</b> → ${badge(h.status)}</div>
+      <div class="when">${fmt(h.at)} · ${esc(h.by || '—')}${h.eventId ? (h.sent ? ' · <span class="proof-ok">envoyé ✓</span>' : ' · <span class="proof-wait">envoi en attente</span>') : ''}</div>
+      ${h.note ? `<div class="small">${esc(h.note)}</div>` : ''}${h.service ? `<div class="small">${esc(h.service)} — ${esc(h.recipient)}</div>` : ''}</li>`).join('')}</ul></div>`;
+  wireBanners();
+  $$('[data-view]').forEach(b => b.onclick = () => openViewer(photos[+b.dataset.view].data));
+  $$('[data-openpdf]').forEach(b => b.onclick = async () => {
+    const blob = await (await fetch(d.pdfs[+b.dataset.openpdf].data)).blob();
+    window.open(URL.createObjectURL(blob), '_blank');
+  });
+  $$('[data-act]').forEach(b => b.onclick = () => openAction(d, b.dataset.act));
+}
+function openViewer(src){
+  const el = $('#sheet');
+  el.innerHTML = `<div class="viewer"><img src="${src}" alt=""><button class="btn small">Fermer</button></div>`;
+  $('.viewer', el).onclick = () => el.innerHTML = '';
+}
+function closeSheet(){ $('#sheet').innerHTML = ''; }
+
+async function openAction(d, act){
+  const s = await getSettings();
+  if (act === 'archive'){
+    const msg = isFood(d) ? `Archiver ${d.id} ? L'enregistrement HACCP reste conservé (5 ans, jamais purgé).` : `Archiver ${d.id} ? La fiche sortira de la liste active (supprimable après ${RETENTION_DAYS} jours).`;
+    if (!confirm(msg)) return;
+    await changeStatus(d, 'archive', STATUS.ARCHIVE, { by: '' });
+    toast(`${d.id} archivé.`); render(true); return;
+  }
+  const titles = { remise: t('handover'), probleme: t('problem'), retour: t('returned'), rangement: '❄ Rangé au frais' };
+  const st = { service:'', recipient:'', by:'', note:'', photo:null };
+  const min = Math.round((Date.now() - Date.parse(d.receivedAt)) / 60000), late = min > STORE_LIMIT_MIN;
+  const el = $('#sheet');
+  const body = () => `<div class="sheet-bg"><div class="sheet">
+    <div class="sheet-head"><h2>${titles[act]}</h2><button class="btn small ghost" data-close>✕</button></div>
+    <p class="muted">${esc(d.id)} · ${esc(d.supplier)}</p>
+    ${act === 'rangement' ? `<div class="banner ${late ? 'bad' : 'info'}" style="display:block">Reçu il y a <b>${min} min</b>. ${late ? `Plus de ${STORE_LIMIT_MIN} min : l'écart sera enregistré. Indiquez pourquoi.` : 'Dans le délai de 15 min ✓'}</div>
+      <label class="f">Remarque ${late ? '<span class="opt">(obligatoire)</span>' : `<span class="opt">${t('optional')}</span>`}</label><input class="inp" id="note" value="${esc(st.note)}" autocomplete="off" placeholder="Ex. : check-in en cours, rangé dès que possible">` : ''}
+    ${act === 'remise' ? `<label class="f">${t('service')}</label>${chips('svc', SERVICES, st.service)}
+      <label class="f">${t('recipient')}</label><input class="inp" id="rcp" autocomplete="off" value="${esc(st.recipient)}">` : ''}
+    ${act === 'probleme' || act === 'retour' ? `<label class="f">${act === 'retour' ? 'Motif du refus' : t('note')}</label><textarea class="inp" id="note" placeholder="${act === 'retour' ? 'Ex. : 2 cartons abîmés repris par le chauffeur' : 'Ex. : 1 carton manquant constaté à l\'ouverture'}">${esc(st.note)}</textarea>` : ''}
+    ${act === 'retour' ? `<label class="f">Photo de la marchandise refusée <span class="opt">(obligatoire)</span></label>
+      ${st.photo ? `<div class="thumbs" style="margin-top:0"><div class="thumb"><img src="${st.photo}" alt=""><span class="lab">Refus</span></div></div>` : `<button type="button" class="btn block" data-rphoto>📷 Photographier</button>`}
+      <div class="banner info" style="display:block;margin-top:10px">Identifier et isoler la marchandise refusée. Signaler la non-conformité au <b>service Achat</b> (fournisseur référencé) ou faire une <b>réclamation</b> (fournisseur local).</div>` : ''}
+    <label class="f">${t('receptionist')}</label>
+    ${s.receptionists.length ? chips('by', s.receptionists, st.by) : `<div class="banner info">${t('no_receptionists')}</div>`}
+    ${act === 'remise' || act === 'retour' ? `<label class="f">${t('signature')}</label>${signatureBlock()}` : ''}
+    <div class="clock">${t('time_auto', fmt(nowIso()))}</div>
+    <button class="btn ${act === 'probleme' || act === 'retour' ? 'danger' : 'primary'} block" style="margin-top:16px" data-ok>${act === 'remise' ? t('confirm_handover') : 'Confirmer'}</button>
+  </div></div>`;
+  let sig = null;
+  const draw = () => {
+    el.innerHTML = body();
+    const root = $('.sheet', el);
+    $('[data-close]', root).onclick = closeSheet;
+    bindChips(root, 'svc', v => st.service = v);
+    bindChips(root, 'by', v => st.by = v);
+    const keep = () => { const n = $('#note', root), r = $('#rcp', root); if (n) st.note = n.value; if (r) st.recipient = r.value; };
+    const rp = $('[data-rphoto]', root); if (rp) rp.onclick = async () => { keep(); const ph = await takePhoto(); if (ph){ st.photo = ph; draw(); } };
+    sig = act === 'remise' || act === 'retour' ? wireSignature(root) : null;
+    $('[data-ok]', root).onclick = async (e) => {
+      keep(); st.note = st.note.trim(); st.recipient = st.recipient.trim();
+      if (act === 'remise'){
+        if (!st.service) return toast(t('err_service'), true);
+        if (!st.recipient) return toast(t('err_recipient'), true);
+      }
+      if ((act === 'probleme' || act === 'retour') && !st.note) return toast(t('err_note'), true);
+      if (act === 'retour' && !st.photo) return toast('La photo de la marchandise refusée est obligatoire.', true);
+      if (act === 'rangement' && late && !st.note) return toast('Plus de 15 min : la remarque est obligatoire.', true);
+      if (!st.by) return toast(t('err_name'), true);
+      if (sig && sig.isEmpty()) return toast(t('err_sig'), true);
+      e.target.disabled = true;
+      if (act === 'rangement'){
+        const delay = await markStored(d, st.by, st.note);
+        closeSheet(); toast(delay > STORE_LIMIT_MIN ? `Rangé après ${delay} min : écart enregistré.` : `Rangé au frais en ${delay} min ✓`, delay > STORE_LIMIT_MIN); render(true); return;
+      }
+      const status = { remise: STATUS.REMIS, probleme: STATUS.PROBLEME, retour: STATUS.RETOURNE }[act];
+      await changeStatus(d, act, status, { by: st.by, note: st.note, service: st.service, recipient: st.recipient, signature: sig ? sig.toPng() : null, photo: st.photo });
+      closeSheet(); toast(`${d.id} : ${status}. Preuve en cours d'envoi.`); render(true);
+    };
+  };
+  draw();
+}
+
+/* ============================================================
+   Réglages
+   ============================================================ */
+async function viewSettings(){
+  const s = await getSettings();
+  const ob = await Store.all('outbox');
+  const ds = await Store.all('deliveries');
+  const nDemo = ds.filter(d => d.demo).length;
+  // Purge locale : non alimentaire uniquement (l'alimentaire est conservé 5 ans)
+  const purgeable = d => !isFood(d) && d.status === STATUS.ARCHIVE && d.archivedAt && (Date.now() - Date.parse(d.archivedAt)) > RETENTION_DAYS * 864e5;
+  const oldArch = ds.filter(purgeable).length;
+  const ta = thermoAlert(s);
+  const editList = (key, items) => `<div class="list-edit">${items.map((x, i) => `<div><span>${esc(x)}</span><button data-rm="${key}:${i}" aria-label="Retirer">×</button></div>`).join('') || '<span class="muted small">Liste vide.</span>'}</div>
+     <div class="addrow"><input class="inp" id="add-${key}" autocomplete="off" placeholder="Ajouter…"><button class="btn small primary" data-add="${key}">Ajouter</button></div>`;
+  V.innerHTML = `<h2>Réglages</h2>
+    <div class="card"><h3>Réceptionnistes</h3><p class="hint small">Les noms proposés à l'étape « Nom et signature » (initiales du registre).</p>${editList('receptionists', s.receptionists)}</div>
+    <div class="card"><h3>Fournisseurs</h3><p class="hint small">« Autre » est toujours proposé en plus.</p>${editList('suppliers', s.suppliers)}</div>
+    <div class="card"><h3>Thermomètre de réception</h3>
+      ${ta ? redBox('🌡 ' + esc(ta)) : '<div class="small proof-ok">✓ Étalonnage à jour</div>'}
+      <label class="f">N° d'inventaire</label><input class="inp" id="thId" value="${esc(s.thermoId)}" autocomplete="off" placeholder="Ex. : THERMO-REC-01">
+      <label class="f">Date du dernier étalonnage</label><input class="inp" id="thDate" type="date" value="${esc(s.thermoCalib)}">
+      <label class="f">Méthode</label>
+      <select class="inp" id="thMethod">${['', 'Eau bouillante 100 °C, en interne (charte AABD)', 'Étalonnage externe 2 points, certificat, écart max 1 °C (manuel Accor)']
+        .map(o => `<option value="${esc(o)}"${o === s.thermoMethod ? ' selected' : ''}>${o ? esc(o) : '— à confirmer —'}</option>`).join('')}</select>
+      <p class="small muted">Méthode à trancher avec la direction. Alerte à l'accueil au-delà de ${CALIB_MONTHS} mois.</p>
+      <button class="btn small primary" data-savethermo style="margin-top:6px">Enregistrer le thermomètre</button>
+      <details style="margin-top:12px"><summary style="min-height:44px;cursor:pointer;font-weight:700">Barème de température appliqué</summary>
+        <table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:6px">
+          <tr><th style="text-align:left">Famille</th><th style="text-align:right">Norme</th><th style="text-align:right">Refus au-delà de</th></tr>
+          ${HACCP_CATS.map(c => `<tr style="border-top:1px solid var(--line)"><td>${esc(c.l)}${c.core ? ' *' : ''}</td><td style="text-align:right">${c.norm}</td><td style="text-align:right;font-weight:700">${fmtT(c.max)}</td></tr>`).join('')}
+          <tr style="border-top:1px solid var(--line)"><td>Camion froid positif / surgelés</td><td></td><td style="text-align:right;font-weight:700">${fmtT(TRUCK_MAX_FRESH)} / ${fmtT(TRUCK_MAX_FROZEN)}</td></tr>
+        </table>
+        <p class="small muted">Entre la norme et le seuil : toléré (accepter avec remarque ou refuser). * Mesure entre 2 emballages ; au-delà du seuil, mesure à cœur obligatoire.
+          Refus imposé aussi pour les points jaunes du contrôle étendu (2, 4, 7, 9, 11).</p>
+      </details></div>
+    <div class="card"><h3>Relais (Apps Script)</h3>
+      <label class="f">Code de configuration <span class="opt">(reçu par mail, remplit les deux champs)</span></label>
+      <div class="addrow"><input class="inp" id="cfg" autocomplete="off" placeholder="AABD-CONFIG|https://…|jeton"><button class="btn small" data-cfg>Appliquer</button></div>
+      <label class="f">URL du relais</label><input class="inp" id="url" value="${esc(s.relayUrl)}" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
+      <label class="f">Jeton secret</label><input class="inp" id="tok" value="${esc(s.token)}" autocomplete="off">
+      <div class="row" style="margin-top:12px"><button class="btn primary" data-savecfg>Enregistrer</button><button class="btn ghost" data-test>Tester la connexion</button></div>
+      <p class="small muted" style="margin-top:12px">Le jeton est une protection légère : il empêche un envoi par quelqu'un qui connaîtrait seulement l'URL, pas davantage.</p>
+      <p class="small">${ob.length ? `<b>${t('outbox_n', ob.length)}</b> <button class="btn small ghost" data-retry>${t('retry')}</button>` : 'Aucun envoi en attente.'}</p>
+    </div>
+    <div class="card"><h3>Registre</h3>
+      <div class="row"><a class="btn ghost" href="#/rfr">🖨 Registre RFR 2.1.1</a><button class="btn ghost" data-csv>Exporter le registre (CSV)</button>
+      <button class="btn danger" data-purge ${oldArch ? '' : 'disabled'}>Purger les non alimentaires archivées de +${RETENTION_DAYS} j (${oldArch})</button></div>
+      <p class="small muted" style="margin-top:8px">Les enregistrements alimentaires ne sont jamais purgés (conservation 5 ans).</p></div>
+    <div class="card"><h3>Démonstration</h3><p class="hint small">10 livraisons fictives pour la formation. Aucun envoi pour elles.</p>
+      <div class="row"><button class="btn ghost" data-demo-load>Charger la démo</button><button class="btn danger" data-demo-del ${nDemo ? '' : 'disabled'}>Effacer la démo (${nDemo})</button></div></div>
+    <p class="small muted">Version ${APP_VERSION} · Stockage ${s.persisted ? 'protégé (persistant)' : 'standard'} · Les données de travail sont sur ce téléphone ; la preuve et le registre sont dans Gmail, le Google Sheet et Drive de la réception.</p>`;
+  wireBanners();
+  $$('[data-rm]').forEach(b => b.onclick = async () => {
+    const [k, i] = b.dataset.rm.split(':'); const x = s[k][+i];
+    if (!confirm(`Retirer « ${x} » ?`)) return;
+    s[k].splice(+i, 1); await saveSettings(s); render(true);
+  });
+  $$('[data-add]').forEach(b => b.onclick = async () => {
+    const k = b.dataset.add, inp = $('#add-' + k), v = inp.value.trim();
+    if (!v) return;
+    if (k === 'suppliers' && v.toLowerCase() === 'autre') return toast('« Autre » est déjà proposé automatiquement.', true);
+    if (s[k].some(x => x.toLowerCase() === v.toLowerCase())) return toast('Déjà dans la liste.', true);
+    s[k].push(v); await saveSettings(s); render(true);
+  });
+  $('[data-savethermo]').onclick = async () => {
+    s.thermoId = $('#thId').value.trim(); s.thermoCalib = $('#thDate').value; s.thermoMethod = $('#thMethod').value;
+    await saveSettings(s); toast('Thermomètre enregistré.'); render(true);
+  };
+  $('[data-cfg]').onclick = () => {
+    const parts = $('#cfg').value.trim().split('|');
+    if (parts.length !== 3 || parts[0] !== 'AABD-CONFIG' || !/^https:\/\//.test(parts[1])) return toast('Code de configuration non reconnu.', true);
+    $('#url').value = parts[1].trim(); $('#tok').value = parts[2].trim(); $('#cfg').value = '';
+    toast('Champs remplis : appuyez sur « Enregistrer ».');
+  };
+  $('[data-savecfg]').onclick = async () => {
+    const u = $('#url').value.trim();
+    if (u && !/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(u)) return toast('L\'URL doit ressembler à https://script.google.com/macros/s/…/exec', true);
+    s.relayUrl = u; s.token = $('#tok').value.trim(); await saveSettings(s);
+    toast('Réglages enregistrés.'); flushOutbox();
+  };
+  $('[data-test]').onclick = async (e) => {
+    const u = $('#url').value.trim(), tk = $('#tok').value.trim();
+    if (!u || !tk) return toast('Renseignez l\'URL et le jeton.', true);
+    e.target.disabled = true;
+    try {
+      const r = await fetch(u, { method:'POST', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify({ kind:'ping', token: tk }) });
+      const j = await r.json();
+      if (j.ok) toast('Connexion OK' + (j.account ? ' — compte ' + j.account : '') + (j.sheet ? ' · registre prêt' : '') + '.');
+      else toast('Refusé : ' + (j.error || 'erreur inconnue'), true);
+    } catch(err){ toast('Relais injoignable : ' + err.message, true); }
+    e.target.disabled = false;
+  };
+  $('[data-csv]').onclick = () => exportCsv(ds);
+  $('[data-purge]').onclick = async () => {
+    if (!confirm(`Supprimer de ce téléphone ${oldArch} fiche(s) non alimentaire(s) archivée(s) depuis plus de ${RETENTION_DAYS} jours ?`)) return;
+    for (const d of ds) if (purgeable(d)) await Store.del('deliveries', d.id);
+    toast('Purge effectuée.'); render(true);
+  };
+  $('[data-demo-load]').onclick = async () => { await loadDemo(); toast('10 livraisons de démonstration chargées.'); render(true); };
+  $('[data-demo-del]').onclick = async () => {
+    if (!confirm('Effacer les livraisons de démonstration ?')) return;
+    for (const d of ds) if (d.demo) await Store.del('deliveries', d.id);
+    toast('Démonstration effacée.'); render(true);
+  };
+}
+
+function exportCsv(ds){
+  const head = ['Identifiant','Type','Date réception','Fournisseur','Colis','N° bon','État','Commentaire','Réceptionniste','Statut','Service','Remis à','Remis par','Date remise','Preuve envoyée','Démo',
+                'N° commande','Contrôle du bon','Manquants (bon)','Ruptures fournisseur','Montant bon (€)',
+                'HACCP conforme','Températures (produit : T° verdict, lot)','Contrôle étendu (pas OK)','T° camion froid (°C)','T° camion surgelés (°C)','Refus','Bloqué','Écarts','Remarques','Motif / action','Rangé au frais (min)','Thermomètre'];
+  const num = n => n === null || n === undefined ? '' : String(n).replace('.', ',');
+  const cell = v => { const s = String(v ?? ''); return /[;"\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const rows = ds.slice().sort((a, b) => a.receivedAt.localeCompare(b.receivedAt)).map(d => [
+    d.id, isFood(d) ? 'Alimentaire' : 'Non alimentaire', fmt(d.receivedAt), d.supplier, d.cartons, d.blNumber, d.state, d.comment, d.receptionist, d.status,
+    d.handover ? d.handover.service : '', d.handover ? d.handover.recipient : '', d.handover ? d.handover.by : '', d.handover ? fmt(d.handover.at) : '',
+    proofOf(d).ok ? 'Oui' : 'Non', d.demo ? 'Oui' : ''
+  ].concat(d.blCheck
+    ? [d.blCheck.orders.join(' + '), d.blCheck.allOk ? `Tout reçu (${d.blCheck.articles} art., ${d.blCheck.colis} colis)` : 'Écarts',
+       d.blCheck.missing.map(m => `${m.qty}× ${m.desc}`).join(' ; '), d.blCheck.shortages.map(m => `${m.desc} (${m.ordered}→${m.delivered})`).join(' ; '), d.blCheck.goods.join(' + ')]
+    : ['', '', '', '', '']
+  ).concat(isFood(d)
+    ? (h => [h.ok ? 'Oui' : 'Non', h.lines.map(l => `${l.name} : ${num(l.eff)} °C ${l.verdict}${l.verdict === 'Toléré' ? ' ' + l.decision.toLowerCase() : ''}, ${l.lot}`).join(' | '),
+             h.nok.map(x => x.n).join(', ') || 'Aucun', num(h.truckFresh), num(h.truckFrozen), h.refusal, h.blocked.join(' ; '), h.issues.join(' ; '), h.notes.join(' ; '), h.action,
+             h.storedDelay === null ? '' : h.storedDelay, h.thermo ? h.thermo.id : ''])(d.haccp)
+    : Array(12).fill('')));
+  const csv = '﻿' + [head].concat(rows).map(r => r.map(cell).join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type:'text/csv;charset=utf-8' }));
+  a.download = `registre-livraisons-AABD_${fmtDate(nowIso()).split('/').reverse().join('-')}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/* ============================================================
+   Données de démonstration (10 livraisons, identifiants DEMO-xx :
+   elles ne consomment pas le compteur AABD-xxxx). Aucun envoi.
+   ============================================================ */
+function demoPhoto(label, supplier, n){
+  const c = document.createElement('canvas'); c.width = 640; c.height = 480;
+  const x = c.getContext('2d');
+  x.fillStyle = '#EDE6DA'; x.fillRect(0, 0, 640, 480);
+  if (label === 'Carton'){
+    x.fillStyle = '#C89A63'; x.fillRect(170, 150, 300, 220);
+    x.fillStyle = '#B5864F'; x.fillRect(300, 150, 40, 220);
+    x.strokeStyle = '#8C6636'; x.lineWidth = 4; x.strokeRect(170, 150, 300, 220);
+  } else {
+    x.fillStyle = '#fff'; x.fillRect(200, 60, 240, 360);
+    x.fillStyle = '#9A9086'; for (let i = 0; i < 12; i++) x.fillRect(222, 100 + i * 24, 120 + (i * 37 % 70), 8);
+  }
+  x.fillStyle = '#1F1B16'; x.font = 'bold 30px system-ui, sans-serif'; x.textAlign = 'center';
+  x.fillText('DÉMO — ' + supplier, 320, 44);
+  x.font = '22px system-ui, sans-serif'; x.fillText(label + ' ' + n, 320, 460);
+  return c.toDataURL('image/jpeg', 0.7);
+}
+function demoSignature(seed){
+  const c = document.createElement('canvas'); c.width = 600; c.height = 200;
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 600, 200);
+  x.strokeStyle = '#111'; x.lineWidth = 3; x.beginPath(); x.moveTo(60, 120);
+  for (let i = 0; i < 8; i++) x.bezierCurveTo(90 + i * 60, 40 + (seed * 13 + i * 29) % 60, 110 + i * 60, 170 - (seed * 7 + i * 17) % 50, 140 + i * 58, 110);
+  x.stroke();
+  return c.toDataURL('image/png');
+}
+async function loadDemo(){
+  const s = await getSettings();
+  const R = 'Réceptionniste démo';
+  const day = n => { const d = new Date(); d.setDate(d.getDate() - n); d.setHours(n % 2 ? 4 : 9, (n * 17) % 60, 0, 0); return d.toISOString(); };
+  const plus = (iso, min) => new Date(Date.parse(iso) + min * 60000).toISOString();
+  const P = (cat, name, temp, extra) => Object.assign(newProduct(), { cat, name, temp: String(temp), trace: 'bon' }, extra || {});
+  const spec = [
+    { s:'Sligro', c:4, bl:'2606130221489', st:'Conforme', status:'Remis', svc:'PDJ/Cuisine', to:'Responsable PDJ (démo)', ago:20, stored:9,
+      h:{ products:[P('laitier','Yaourt maigre nature 5 kg', 3.1, { qty:'2', trace:'lot', lot:'L2609A' }), P('charcuterie','Bacon croustillant 500 g', 2.8, { qty:'4', trace:'dlc', dlc:'12/10/2026' })], truckFresh:'2.8' } },
+    { s:'Elis', c:6, bl:'EL-2026-3391', st:'Conforme', status:'Archivé', svc:'Housekeeping', to:'Gouvernante (démo)', ago:18 },
+    { s:'Bidfood', c:3, bl:'BF-55120', st:'Manquant', cm:'1 carton de confitures portion manquant (facturé 4, reçu 3).', ago:15, stored:12,
+      h:{ products:[P('laitier','Fromage frais nature 5 kg', 5.2, { decision:'Accepter', remark:'Rangé immédiatement, à utiliser en priorité', trace:'jour' })] } },
+    { s:'Java', c:5, bl:'JV-240913', st:'Conforme', status:'Remis', svc:'PDJ/Cuisine', to:'Hôtesse PDJ (démo)', ago:13, stored:11,
+      h:{ products:[P('surgele','Croissants beurre', -19.2, { trace:'photo' }), P('surgele','Pains au chocolat', -18.6, { trace:'photo' })], truckFrozen:'-20' } },
+    { s:'bpost', c:1, bl:'', st:'Conforme', status:'Remis', svc:'Direction', to:'Direction (démo)', ago:11 },
+    { s:'DHL', c:2, bl:'JD014600003', st:'Abîmé', cm:'Carton enfoncé sur un angle, contenu à vérifier.', ret:'Colis refusé et repris par le livreur DHL.', ago:9 },
+    { s:'Sligro', c:5, bl:'2606130213495', st:'Conforme', ago:6, stored:22, storedRemark:'Check-in de groupe en cours',
+      h:{ products:[P('charcuterie','Jambon cuit tranché 500 g', 6.8, { trace:'lot', lot:'JB4410' }), P('surgele','Croissants beurre Bridor', -19.5, { trace:'photo' })],
+          truckFresh:'6', truckFrozen:'-19', refusal:'Partielle', isolated:'Oui', refusalPhoto:true,
+          action:'Jambon à 6,8 °C (refus au-delà de 4 °C) refusé et repris par le chauffeur ; Sligro prévenu par téléphone.' } },
+    { s:'Elis', c:6, bl:'EL-2026-3502', st:'Abîmé', cm:'Sac de draps déchiré, linge sali au sol.', ago:4 },
+    { s:'Java', c:4, bl:'JV-240927', st:'Conforme', ago:1, stored:null,
+      h:{ products:[P('surgele','Pavés multi-céréales', -18.4, { trace:'photo' })], truckFrozen:'-21' } },
+    { s:'Autre', name:'Brico Auderghem', c:1, bl:'', st:'Conforme', ago:0 },
+  ];
+  let i = 0;
+  for (const x of spec){
+    i++;
+    const sup = x.name || x.s, at = day(x.ago), id = 'DEMO-' + String(i).padStart(2, '0');
+    const food = !!x.h;
+    const w = { food: food ? 'Oui' : 'Non', haccp: Object.assign({ products:[], nok:[], reviewed:true, pack:'', docs:'', truckFresh:'', truckFrozen:'', refusal:'Aucune', isolated:'', refusalPhoto:null, action:'' }, x.h || {}) };
+    const haccp = buildHaccp(w, s, at);
+    const status0 = initialStatus(x.st, haccp);
+    const note = [x.st + (x.cm ? ' — ' + x.cm : ''), haccpSummary(haccp)].filter(Boolean).join(' · ');
+    const hist = [{ at, kind:'reception', status: status0, by: R, note, eventId:null, sent:true }];
+    const photos = [{ label:'Carton', data: demoPhoto('Carton', sup, 1) }, { label:'Bon de livraison', data: demoPhoto('Bon de livraison', sup, 1) }];
+    if (food && w.haccp.products.some(p => p.trace === 'photo')) photos.push({ label:'Étiquette ' + w.haccp.products[0].name, data: demoPhoto('Étiquette lot / DLC', sup, 1) });
+    if (food && x.h.refusalPhoto) photos.push({ label:'Marchandise refusée', data: demoPhoto('Marchandise refusée', sup, 1) });
+    const d = { id, demo:true, receivedAt: at, supplier: sup, cartons: x.c, blNumber: x.bl, state: x.st, comment: x.cm || '', receptionist: R,
+                signature: demoSignature(i), photos, haccp, status: status0, history: hist, handover: null, blCheck:null, pdfs:[] };
+    if (food && x.stored !== null && x.stored !== undefined){
+      const sAt = plus(at, x.stored);
+      Object.assign(haccp, { storedAt: sAt, storedBy: R, storedDelay: x.stored, storedRemark: x.storedRemark || '' });
+      if (x.stored > STORE_LIMIT_MIN){ haccp.issues.push(`Mise au frais ${x.stored} min après la réception (limite ${STORE_LIMIT_MIN} min)`); haccp.ok = false; if (d.status === STATUS.ATTENTE) d.status = STATUS.PROBLEME; }
+      hist.push({ at: sAt, kind:'rangement', status: d.status, by: R, note: `Rangé au frais ${x.stored} min après la réception${x.storedRemark ? ' — ' + x.storedRemark : ''}`, eventId:null, sent:true });
+    }
+    if (x.svc){
+      const hAt = plus(at, 40);
+      d.handover = { service: x.svc, recipient: x.to, by: R, at: hAt, signature: demoSignature(i + 20) };
+      hist.push({ at: hAt, kind:'remise', status: STATUS.REMIS, by: R, service: x.svc, recipient: x.to, eventId:null, sent:true });
+      d.status = STATUS.REMIS;
+    }
+    if (x.ret){ const rAt = plus(at, 10); hist.push({ at: rAt, kind:'retour', status: STATUS.RETOURNE, by: R, note: x.ret, eventId:null, sent:true }); d.status = STATUS.RETOURNE; }
+    if (x.status === 'Archivé'){ const aAt = plus(at, 60 * 24 * 3); hist.push({ at: aAt, kind:'archive', status: STATUS.ARCHIVE, by:'', eventId:null, sent:true }); d.status = STATUS.ARCHIVE; d.archivedAt = aAt; }
+    await Store.put('deliveries', d);
+  }
+}
+
+/* ============================================================
+   Démarrage
+   ============================================================ */
+(async function init(){
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  try {
+    const s = await getSettings();
+    if (s.persisted === null && navigator.storage && navigator.storage.persist){
+      s.persisted = await navigator.storage.persist(); await saveSettings(s);
+    } else if (navigator.storage && navigator.storage.persisted){
+      const p = await navigator.storage.persisted(); if (p !== s.persisted){ s.persisted = p; await saveSettings(s); }
+    }
+  } catch(e){ /* stockage indisponible : l'app fonctionne quand même */ }
+  route = parseHash();
+  refreshChrome();
+  render();
+  flushOutbox();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') flushOutbox(); });
+})();
+</script>
+</body>
+</html>
