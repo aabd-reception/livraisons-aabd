@@ -194,7 +194,7 @@ code{background:#F1ECE4;padding:1px 5px;border-radius:5px;font-size:14px;word-br
 
 <script>
 'use strict';
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '2.1.0';
 
 /* ============================================================
    Libellés (français seul à l'écran en V1, structure prête pour d'autres langues)
@@ -237,6 +237,7 @@ const REFUSALS = ['Aucune','Partielle','Totale'];
 const KIND_LABEL = { reception:'Réception', remise:'Remise au service', probleme:'Problème signalé', retour:'Refus / retour au fournisseur', rangement:'Rangé au frais', archive:'Archivage' };
 const RETENTION_DAYS = 90;   // non alimentaire uniquement ; l'alimentaire n'est jamais purgé (5 ans, manuel Accor)
 const STORE_LIMIT_MIN = 15;  // mise au frais après réception (PRO 2.1.1 §5, G-023 §4.2)
+const STORED_CHOICES = ['Oui, déjà rangée', 'Pas encore'];  // question posée avant la signature (v2.1)
 const CALIB_MONTHS = 12;     // étalonnage du thermomètre (PRO 1.12.1, charte AABD)
 
 /* ============================================================
@@ -666,12 +667,14 @@ async function queueEvent(d, h, attachments){
   await Store.put('outbox', ev);
   flushOutbox();
 }
-let flushing = false;
+let flushing = false, flushAgain = false;
 async function flushOutbox(){
-  if (flushing) return;
+  // v2.1 : un envoi ajouté pendant un envoi en cours (ex. « Rangé au frais » juste après la réception) part dans la foulée
+  if (flushing) { flushAgain = true; return; }
   const s = await getSettings();
   if (!s.relayUrl || !s.token || !navigator.onLine) { refreshChrome(); return; }
-  flushing = true;
+  flushing = true; flushAgain = false;
+  let echec = false;
   try {
     const items = (await Store.all('outbox')).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
     for (const ev of items){
@@ -686,6 +689,7 @@ async function flushOutbox(){
       } catch(e){
         ev.tries++; ev.lastError = String(e.message || e); ev.lastTry = nowIso();
         await Store.put('outbox', ev);
+        echec = true;
         break; // on garde l'ordre chronologique : on réessaiera tout au prochain passage
       }
     }
@@ -694,6 +698,7 @@ async function flushOutbox(){
     refreshChrome();
     if (['home','fiche','settings'].includes(route.name)) render(true);
   }
+  if (flushAgain && !echec) flushOutbox();
 }
 window.addEventListener('online', () => { refreshChrome(); flushOutbox(); });
 window.addEventListener('offline', refreshChrome);
@@ -1287,10 +1292,16 @@ async function viewNew(){
   // Dernière étape : nom et signature
   const supName = W.supplier === 'Autre' ? W.supplierOther.trim() : W.supplier;
   const hc = W.food === 'Oui' ? buildHaccp(W, s, nowIso()) : null;
+  // v2.1 : la mise au frais se confirme ici, avant la signature (le bouton de la fiche était oublié après le rangement)
+  const askStored = !!hc && hc.refusal !== 'Totale';
+  if (!askStored) W.storedNow = '';
   V.innerHTML = `${bar}<h2>${num}. ${t('step3').replace(/^\d+\.\s*/, '')}</h2>
     <div class="recap">${W.food === 'Oui' ? '🍞 Alimentaire' : '📦 Non alimentaire'} · ${esc(supName)} · ${W.cartons} colis · ${esc(W.state)} · ${W.photos.length} photo(s)${W.pdfs.length ? ' + bon PDF' : ''}${W.bl ? ' · BL ' + esc(W.bl) : ''}
       ${hc ? `<br>HACCP : ${hc.ok ? 'conforme ✓' : '⚠ ' + esc(hc.issues.join(' ; '))}<br>${hc.lines.map(l => `${esc(l.name)} ${fmtT(l.eff)} : ${esc(l.verdict)}${l.verdict === 'Toléré' ? ' (' + esc(l.decision.toLowerCase()) + ')' : ''}`).join(' · ')}
         ${hc.refusal === 'Totale' ? '<br>Statut : Refusé / retourné (refus total)' : ''}` : ''}</div>
+    ${askStored ? `<label class="f">❄ La marchandise froide est-elle déjà rangée au frais (frigo, congélateur) ?</label>
+      ${chips('stored', STORED_CHOICES, W.storedNow)}
+      <p class="small muted" style="margin:6px 0 0">${W.storedNow === STORED_CHOICES[1] ? `Rangez-la dans les ${STORE_LIMIT_MIN} min, puis appuyez « ❄ Rangé au frais » sur la fiche de la livraison.` : 'Oui : la mise au frais est enregistrée avec la réception, à l\'heure de la signature.'}</p>` : ''}
     <label class="f">${t('receptionist')}</label>
     ${s.receptionists.length ? chips('rec', s.receptionists, W.receptionist) : `<div class="banner info"><span>${t('no_receptionists')}</span><a class="btn small" href="#/settings">${t('go_settings')}</a></div>`}
     <label class="f">${t('signature')}</label>${signatureBlock()}
@@ -1300,15 +1311,28 @@ async function viewNew(){
   tick(); clearInterval(tick._i); tick._i = setInterval(tick, 15000);
   bindChips(V, 'rec', v => { W.receptionist = v; });
   const sig = wireSignature(V);
+  // Le texte d'aide change selon la réponse, sans effacer la signature déjà tracée
+  bindChips(V, 'stored', v => { W.storedNow = v; const p = $('.chips[data-group="stored"]', V).nextElementSibling;
+    if (p) p.textContent = v === STORED_CHOICES[1] ? `Rangez-la dans les ${STORE_LIMIT_MIN} min, puis appuyez « ❄ Rangé au frais » sur la fiche de la livraison.` : 'Oui : la mise au frais est enregistrée avec la réception, à l\'heure de la signature.'; });
   $('[data-back]').onclick = () => goStep(-1);
   $('[data-save]').onclick = async (e) => {
+    if (askStored && !W.storedNow) return toast('Indiquez si la marchandise froide est déjà rangée au frais.', true);
     if (!W.receptionist) return toast(t('err_name'), true);
     if (sig.isEmpty()) return toast(t('err_sig'), true);
     e.target.disabled = true;
     try {
       W.signature = sig.toPng();
+      const dejaRange = askStored && W.storedNow === STORED_CHOICES[0], qui = W.receptionist;
       const d = await createDelivery({ ...W, supplier: supName });
       W = null;
+      if (dejaRange){
+        // Après la réception dans la file d'envoi (horodatage strictement postérieur) : le relais clôture le dossier HACCP
+        await new Promise(r => setTimeout(r, 50));
+        await markStored(d, qui, 'Rangé au frais avant la signature de la réception');
+        toast(`${d.id} enregistré et rangé au frais ✓ Dossier HACCP clôturé.`);
+        location.hash = '#/fiche/' + encodeURIComponent(d.id);
+        return;
+      }
       toast(isFood(d) && d.status !== STATUS.RETOURNE ? `${d.id} enregistré. Rangez au frais et appuyez « Rangé au frais » (15 min max).` : t('saved', d.id));
       location.hash = '#/fiche/' + encodeURIComponent(d.id);
     } catch(err){ e.target.disabled = false; toast('Enregistrement impossible : ' + err.message, true); }
